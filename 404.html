@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <title>TeachTools</title>
+  <script>
+    (function () {
+      var fullPath = window.location.pathname + window.location.search + window.location.hash;
+      try {
+        sessionStorage.setItem("tt_redirect_path", fullPath);
+      } catch (e) {}
+      var base = window.location.pathname.indexOf("/teach-tools") === 0 ? "/teach-tools/" : "/";
+      window.location.replace(base);
+    })();
+  </script>
+</head>
+<body></body>
+</html>

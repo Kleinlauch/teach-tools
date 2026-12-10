@@ -1,0 +1,4236 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>TeachTools | --- | --:--:--</title>
+  <link id="app-favicon" rel="icon" href="./favicon.ico" />
+  <style>
+    :root {
+      --accent: #facc15;
+      --accent-strong: #eab308;
+      --accent-soft: rgba(250, 204, 21, 0.22);
+      --accent-text: #18181b;
+      --ok-green: #22c55e;
+      --ok-green-hover: #16a34a;
+      --danger: #ef4444;
+      --orange-alert: #f97316;
+
+      --bg-main: #f4f5f7;
+      --bg-glass: rgba(255, 255, 255, 0.78);
+      --bg-glass-strong: rgba(255, 255, 255, 0.92);
+      --bg-card: rgba(255, 255, 255, 0.85);
+      --bg-input: #ffffff;
+      --border-glass: rgba(15, 23, 42, 0.1);
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --shadow-soft: 0 12px 32px rgba(15, 23, 42, 0.08);
+      --shadow-dock: 0 10px 30px rgba(15, 23, 42, 0.14);
+      --kb-bg: rgba(241, 245, 249, 0.96);
+      --kb-key: #ffffff;
+      --kb-key-func: #e2e8f0;
+    }
+
+    body.dark-mode {
+      --bg-main: #0b0f17;
+      --bg-glass: rgba(22, 28, 40, 0.78);
+      --bg-glass-strong: rgba(22, 28, 40, 0.94);
+      --bg-card: rgba(30, 38, 54, 0.84);
+      --bg-input: #141a26;
+      --border-glass: rgba(255, 255, 255, 0.11);
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --shadow-soft: 0 12px 32px rgba(0, 0, 0, 0.42);
+      --shadow-dock: 0 12px 34px rgba(0, 0, 0, 0.55);
+      --kb-bg: rgba(17, 22, 33, 0.97);
+      --kb-key: #1e2636;
+      --kb-key-func: #2b354b;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      overflow: hidden;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    #app-root {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Buttons & Interactive Controls */
+    button {
+      border: none;
+      background: none;
+      color: inherit;
+      cursor: pointer;
+      font: inherit;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.14s ease, background-color 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+      user-select: none;
+    }
+
+    button:active {
+      transform: scale(0.97);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: var(--accent-text);
+      font-weight: 700;
+      padding: 11px 20px;
+      border-radius: 14px;
+      box-shadow: 0 4px 14px rgba(250, 204, 21, 0.35);
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-strong);
+    }
+
+    .btn-secondary {
+      background: var(--bg-card);
+      color: var(--text-main);
+      border: 1px solid var(--border-glass);
+      font-weight: 600;
+      padding: 10px 18px;
+      border-radius: 14px;
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--accent);
+    }
+
+    .btn-ok {
+      background: var(--ok-green);
+      color: #ffffff;
+      font-weight: 700;
+      padding: 0 18px;
+      height: 48px;
+      border-radius: 14px;
+      box-shadow: 0 4px 12px rgba(34, 197, 94, 0.3);
+      flex-shrink: 0;
+    }
+
+    .btn-ok:hover {
+      background: var(--ok-green-hover);
+    }
+
+    /* Custom Rounded Input Field ("Definition Eingabefeld") */
+    .tt-input-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+    }
+
+    .tt-input-wrapper {
+      position: relative;
+      flex: 1;
+      display: flex;
+      align-items: center;
+      background: var(--bg-input);
+      border: 2px solid var(--border-glass);
+      border-radius: 14px;
+      height: 48px;
+      padding: 0 10px 0 14px;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .tt-input-wrapper:focus-within {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 4px var(--accent-soft);
+    }
+
+    .tt-input-wrapper.input-error {
+      border-color: var(--danger) !important;
+      box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.2) !important;
+    }
+
+    .tt-input {
+      width: 100%;
+      height: 100%;
+      border: none;
+      outline: none;
+      background: transparent;
+      color: var(--text-main);
+      font-size: 16px;
+      font-weight: 500;
+      padding-right: 6px;
+    }
+
+    .tt-input-icon-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    .tt-input-icon-btn:hover {
+      background: var(--accent-soft);
+      color: var(--text-main);
+    }
+
+    /* iPhone-Style Shake Animation */
+    @keyframes iphoneShake {
+      0%, 100% { transform: translateX(0); }
+      15% { transform: translateX(-11px); }
+      30% { transform: translateX(10px); }
+      45% { transform: translateX(-8px); }
+      60% { transform: translateX(7px); }
+      75% { transform: translateX(-4px); }
+      90% { transform: translateX(3px); }
+    }
+
+    .shake-anim {
+      animation: iphoneShake 0.46s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+    }
+
+    /* Android-Style Draggable Cursor Handle */
+    #android-cursor-handle {
+      position: fixed;
+      z-index: 9500;
+      width: 24px;
+      height: 28px;
+      pointer-events: auto;
+      touch-action: none;
+      cursor: grab;
+      display: none;
+      transform: translate(-50%, 2px);
+      filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.25));
+    }
+
+    #android-cursor-handle:active {
+      cursor: grabbing;
+      transform: translate(-50%, 2px) scale(1.12);
+    }
+
+    /* Gate Screens (Login, Unavailable, AuthPIN) */
+    .gate-screen {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background: radial-gradient(circle at 20% 20%, rgba(250, 204, 21, 0.16), transparent 45%),
+                  radial-gradient(circle at 80% 80%, rgba(245, 158, 11, 0.12), transparent 45%),
+                  var(--bg-main);
+    }
+
+    .gate-card {
+      width: 100%;
+      max-width: 440px;
+      background: var(--bg-glass-strong);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border: 1px solid var(--border-glass);
+      border-radius: 26px;
+      padding: 34px 30px;
+      box-shadow: var(--shadow-soft);
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .gate-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .gate-badge {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      background: var(--accent);
+      color: var(--accent-text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 18px;
+      box-shadow: 0 6px 16px rgba(250, 204, 21, 0.35);
+    }
+
+    .gate-title {
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .gate-field-label {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    /* AuthPIN Lock Screen (Strictly minimal as specified) */
+    .authpin-screen {
+      width: 100%;
+      height: 100%;
+      background: var(--bg-main);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 26px;
+      padding: 24px;
+    }
+
+    .authpin-heading {
+      font-size: 46px;
+      font-weight: 900;
+      letter-spacing: 0.02em;
+    }
+
+    .authpin-code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 40px;
+      font-weight: 800;
+      letter-spacing: 0.16em;
+      padding: 14px 28px;
+      border-radius: 18px;
+      background: var(--bg-card);
+      border: 2px solid var(--accent);
+      box-shadow: var(--shadow-soft);
+    }
+
+    .authpin-qr-box {
+      padding: 18px;
+      background: #ffffff;
+      border-radius: 22px;
+      box-shadow: var(--shadow-soft);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Authenticated Main Workspace */
+    .workspace {
+      width: 100%;
+      height: calc(100% - 78px);
+      position: relative;
+      overflow-y: auto;
+      overflow-x: hidden;
+    }
+
+    .top-nav-bar {
+      position: absolute;
+      top: 18px;
+      right: 22px;
+      z-index: 40;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .top-nav-bar.left-aligned {
+      right: auto;
+      left: 22px;
+    }
+
+    .glass-pill-btn {
+      background: var(--bg-glass-strong);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border-glass);
+      padding: 10px 16px;
+      border-radius: 14px;
+      font-weight: 700;
+      font-size: 14px;
+      box-shadow: var(--shadow-soft);
+    }
+
+    .glass-pill-btn:hover {
+      border-color: var(--accent);
+      background: var(--accent);
+      color: var(--accent-text);
+    }
+
+    .glass-icon-btn {
+      width: 42px;
+      height: 42px;
+      padding: 0;
+      border-radius: 14px;
+      background: var(--bg-glass-strong);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border-glass);
+      box-shadow: var(--shadow-soft);
+    }
+
+    .glass-icon-btn:hover {
+      border-color: var(--accent);
+      background: var(--accent);
+      color: var(--accent-text);
+    }
+
+    /* Home Grid */
+    .home-container {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 46px 28px 36px;
+      display: flex;
+      flex-direction: column;
+      gap: 30px;
+    }
+
+    .home-header {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .home-logo-mark {
+      width: 52px;
+      height: 52px;
+      border-radius: 16px;
+      background: var(--accent);
+      color: var(--accent-text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 8px 22px rgba(250, 204, 21, 0.36);
+    }
+
+    .home-title {
+      font-size: 36px;
+      font-weight: 900;
+      letter-spacing: -0.03em;
+    }
+
+    .tools-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 20px;
+    }
+
+    .tool-card {
+      background: var(--bg-glass-strong);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--border-glass);
+      border-radius: 22px;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      text-align: left;
+      gap: 14px;
+      box-shadow: var(--shadow-soft);
+    }
+
+    .tool-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--accent);
+      box-shadow: 0 16px 36px rgba(250, 204, 21, 0.18);
+    }
+
+    .tool-card-icon {
+      width: 50px;
+      height: 50px;
+      border-radius: 15px;
+      background: var(--accent-soft);
+      color: var(--accent-strong);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    body.dark-mode .tool-card-icon {
+      color: var(--accent);
+    }
+
+    .tool-card-title {
+      font-size: 20px;
+      font-weight: 800;
+    }
+
+    .tool-card-desc {
+      font-size: 14px;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+
+    /* Subpage Center Layout (YouTube, QR, Calc, Admin) */
+    .subpage-center {
+      min-height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 76px 24px 32px;
+    }
+
+    .subpage-card {
+      width: 100%;
+      max-width: 560px;
+      background: var(--bg-glass-strong);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--border-glass);
+      border-radius: 26px;
+      padding: 32px;
+      box-shadow: var(--shadow-soft);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .subpage-heading {
+      font-size: 26px;
+      font-weight: 800;
+      text-align: center;
+    }
+
+    .qr-live-stage {
+      min-height: 230px;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+    }
+
+    .qr-placeholder-text {
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--text-muted);
+      text-align: center;
+    }
+
+    .qr-canvas-wrap {
+      padding: 16px;
+      background: #ffffff;
+      border-radius: 20px;
+      border: 2px solid var(--accent);
+      box-shadow: var(--shadow-soft);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* DashScreen */
+    .dashscreen-view {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 64px 28px 28px;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 15% 25%, rgba(250, 204, 21, 0.28), transparent 48%),
+        radial-gradient(circle at 82% 22%, rgba(56, 189, 248, 0.24), transparent 50%),
+        radial-gradient(circle at 75% 82%, rgba(244, 114, 182, 0.20), transparent 50%),
+        radial-gradient(circle at 22% 80%, rgba(52, 211, 153, 0.22), transparent 48%),
+        var(--bg-main);
+    }
+
+    .dash-clock {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: clamp(64px, 11vw, 134px);
+      font-weight: 900;
+      line-height: 1;
+      letter-spacing: -0.03em;
+      font-variant-numeric: tabular-nums;
+      margin-bottom: 18px;
+    }
+
+    .digit-slot {
+      display: inline-block;
+      position: relative;
+      height: 1.06em;
+      overflow: hidden;
+      vertical-align: bottom;
+    }
+
+    .digit-val {
+      display: block;
+      transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.34s ease;
+    }
+
+    .digit-enter {
+      animation: digitSlideIn 0.34s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes digitSlideIn {
+      from {
+        transform: translateY(65%);
+        opacity: 0.15;
+      }
+      to {
+        transform: translateY(0%);
+        opacity: 1;
+      }
+    }
+
+    .dash-schedule-box {
+      width: 100%;
+      max-width: 720px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .dash-period-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      font-size: 20px;
+      font-weight: 800;
+    }
+
+    .dash-time-edge {
+      font-variant-numeric: tabular-nums;
+      color: var(--text-muted);
+      font-size: 18px;
+      font-weight: 700;
+      min-width: 64px;
+    }
+
+    .dash-time-edge.right {
+      text-align: right;
+    }
+
+    .dash-progress-track {
+      flex: 1;
+      height: 14px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.25);
+      overflow: hidden;
+      border: 1px solid var(--border-glass);
+    }
+
+    .dash-progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent), var(--accent-strong));
+      border-radius: 999px;
+      transition: width 0.5s linear;
+    }
+
+    .dash-pill {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      background: var(--bg-glass-strong);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--border-glass);
+      border-radius: 999px;
+      padding: 12px 22px;
+      box-shadow: var(--shadow-soft);
+    }
+
+    .dash-pill-label {
+      font-weight: 800;
+      font-size: 16px;
+      white-space: nowrap;
+    }
+
+    .dash-date {
+      font-size: clamp(20px, 2.6vw, 30px);
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 18px;
+    }
+
+    .dash-timer-banner {
+      width: 100%;
+      max-width: 660px;
+      background: var(--bg-glass-strong);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 2px solid var(--accent);
+      border-radius: 22px;
+      padding: 18px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: var(--shadow-soft);
+    }
+
+    .dash-timer-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .dash-timer-readout {
+      font-size: 38px;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .dash-timer-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    /* WhiteBoard */
+    .wb-container {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      overflow: hidden;
+      background: #ffffff;
+      touch-action: none;
+    }
+
+    .wb-container.bg-lined {
+      background-color: #ffffff;
+      background-image: linear-gradient(to bottom, transparent 39px, #cbd5e1 40px);
+      background-size: 100% 40px;
+    }
+
+    .wb-container.bg-grid {
+      background-color: #ffffff;
+      background-image:
+        linear-gradient(to right, #e2e8f0 1px, transparent 1px),
+        linear-gradient(to bottom, #e2e8f0 1px, transparent 1px);
+      background-size: 32px 32px;
+    }
+
+    .wb-container.bg-music {
+      background-color: #ffffff;
+      background-image: repeating-linear-gradient(
+        to bottom,
+        transparent 0px,
+        transparent 52px,
+        #94a3b8 52px,
+        #94a3b8 53.5px,
+        transparent 53.5px,
+        transparent 65px,
+        #94a3b8 65px,
+        #94a3b8 66.5px,
+        transparent 66.5px,
+        transparent 78px,
+        #94a3b8 78px,
+        #94a3b8 79.5px,
+        transparent 79.5px,
+        transparent 91px,
+        #94a3b8 91px,
+        #94a3b8 92.5px,
+        transparent 92.5px,
+        transparent 104px,
+        #94a3b8 104px,
+        #94a3b8 105.5px,
+        transparent 105.5px,
+        transparent 158px
+      );
+    }
+
+    #wb-draw-canvas, #wb-shape-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    #wb-draw-canvas { z-index: 5; }
+    #wb-shape-canvas { z-index: 6; pointer-events: none; }
+
+    .wb-toolbar {
+      position: absolute;
+      left: 18px;
+      top: 76px;
+      z-index: 35;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(15, 23, 42, 0.12);
+      border-radius: 20px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.14);
+      color: #0f172a;
+      max-height: calc(100% - 96px);
+      overflow-y: auto;
+    }
+
+    .wb-tool-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      color: #334155;
+      position: relative;
+    }
+
+    .wb-tool-btn.active {
+      background: var(--accent);
+      color: #18181b;
+      box-shadow: 0 4px 10px rgba(250, 204, 21, 0.4);
+    }
+
+    .wb-divider {
+      height: 1px;
+      background: rgba(15, 23, 42, 0.1);
+      margin: 2px 0;
+    }
+
+    .wb-color-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 18px);
+      gap: 6px;
+      justify-content: center;
+      padding: 2px 0;
+    }
+
+    .wb-color-dot {
+      width: 18px;
+      height: 18px;
+      border-radius: 999px;
+      border: 2px solid rgba(15, 23, 42, 0.2);
+      padding: 0;
+    }
+
+    .wb-color-dot.active {
+      transform: scale(1.2);
+      border-color: #0f172a;
+      box-shadow: 0 0 0 2px var(--accent);
+    }
+
+    .wb-size-row {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .wb-size-btn {
+      width: 38px;
+      height: 24px;
+      border-radius: 8px;
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    .wb-size-btn.active {
+      background: var(--accent-soft);
+      color: #0f172a;
+      border: 1px solid var(--accent-strong);
+    }
+
+    .wb-shape-inspector {
+      position: absolute;
+      top: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 38;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(16px);
+      border: 1px solid rgba(15, 23, 42, 0.14);
+      border-radius: 16px;
+      padding: 8px 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 10px 26px rgba(15, 23, 42, 0.14);
+      color: #0f172a;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    /* Admin Panel */
+    .admin-container {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 74px 24px 36px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .admin-card {
+      background: var(--bg-glass-strong);
+      backdrop-filter: blur(18px);
+      border: 1px solid var(--border-glass);
+      border-radius: 22px;
+      padding: 22px;
+      box-shadow: var(--shadow-soft);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .admin-pre {
+      background: var(--bg-input);
+      border: 1px solid var(--border-glass);
+      border-radius: 14px;
+      padding: 16px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 13px;
+      line-height: 1.5;
+      white-space: pre-wrap;
+      word-break: break-all;
+      max-height: 260px;
+      overflow-y: auto;
+    }
+
+    /* Windows 11 Style Bottom Dock */
+    .bottom-dock {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 78px;
+      z-index: 100;
+      background: var(--bg-glass-strong);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border-top: 1px solid var(--border-glass);
+      box-shadow: var(--shadow-dock);
+      padding: 6px 16px;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 12px;
+    }
+
+    @keyframes dockOrangePulse {
+      0%, 100% {
+        background-color: var(--bg-glass-strong);
+        box-shadow: var(--shadow-dock);
+      }
+      50% {
+        background-color: rgba(249, 115, 22, 0.36);
+        box-shadow: 0 -4px 28px rgba(249, 115, 22, 0.55);
+      }
+    }
+
+    .bottom-dock.timer-finished-pulse {
+      animation: dockOrangePulse 1s infinite ease-in-out;
+      border-top-color: var(--orange-alert);
+    }
+
+    .dock-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .dock-user-box {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      min-width: 0;
+    }
+
+    .dock-user-caption {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .dock-user-name {
+      font-size: 13px;
+      font-weight: 800;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .dock-timer-pill {
+      height: 54px;
+      padding: 6px 12px;
+      border-radius: 14px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-glass);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 12px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .dock-timer-pill:hover {
+      border-color: var(--accent);
+    }
+
+    .dock-timer-pill.alert-mode {
+      background: var(--orange-alert);
+      color: #ffffff;
+      border-color: #ffffff;
+    }
+
+    .dock-timer-ok-btn {
+      background: #ffffff;
+      color: #0f172a;
+      font-weight: 900;
+      font-size: 12px;
+      padding: 5px 10px;
+      border-radius: 9px;
+    }
+
+    .dock-center {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .dock-app-btn {
+      min-width: 62px;
+      height: 60px;
+      padding: 4px 8px;
+      border-radius: 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      color: var(--text-main);
+      position: relative;
+    }
+
+    .dock-app-btn:hover {
+      background: var(--accent-soft);
+    }
+
+    .dock-app-btn.active {
+      background: var(--accent-soft);
+    }
+
+    .dock-app-btn.active::after {
+      content: "";
+      position: absolute;
+      bottom: 2px;
+      width: 18px;
+      height: 3px;
+      border-radius: 999px;
+      background: var(--accent-strong);
+    }
+
+    .dock-app-label {
+      font-size: 10px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .dock-right {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 12px;
+    }
+
+    .dock-period-card {
+      height: 56px;
+      min-width: 118px;
+      padding: 6px 12px;
+      border-radius: 14px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-glass);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 5px;
+    }
+
+    .dock-period-title {
+      font-size: 13px;
+      font-weight: 800;
+      text-align: center;
+      white-space: nowrap;
+    }
+
+    .dock-period-bar {
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.25);
+      overflow: hidden;
+    }
+
+    .dock-period-fill {
+      height: 100%;
+      background: var(--accent-strong);
+      border-radius: 999px;
+      transition: width 0.5s linear;
+    }
+
+    .dock-datetime {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      justify-content: center;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .dock-time {
+      font-size: 17px;
+      font-weight: 800;
+      line-height: 1.15;
+    }
+
+    .dock-date {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    /* Custom In-App Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 500;
+      background: rgba(15, 23, 42, 0.45);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 440px;
+      background: var(--bg-glass-strong);
+      border: 1px solid var(--border-glass);
+      border-radius: 24px;
+      padding: 24px;
+      box-shadow: var(--shadow-dock);
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .modal-title {
+      font-size: 20px;
+      font-weight: 800;
+    }
+
+    .setting-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border-glass);
+    }
+
+    .setting-row:last-child {
+      border-bottom: none;
+    }
+
+    .segmented-group {
+      display: flex;
+      background: var(--bg-input);
+      border: 1px solid var(--border-glass);
+      border-radius: 12px;
+      padding: 3px;
+      gap: 3px;
+    }
+
+    .seg-btn {
+      padding: 6px 11px;
+      border-radius: 9px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .seg-btn.active {
+      background: var(--accent);
+      color: var(--accent-text);
+    }
+
+    /* Custom OnScreen Keyboard */
+    #osk-container {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 900;
+      background: var(--kb-bg);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border-top: 1px solid var(--border-glass);
+      box-shadow: 0 -10px 34px rgba(0, 0, 0, 0.22);
+      padding: 10px 10px 14px;
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    #osk-container.open {
+      display: flex;
+    }
+
+    .osk-keys-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      max-width: 920px;
+      width: 100%;
+      margin: 0 auto;
+      transition: filter 0.2s ease;
+    }
+
+    .osk-keys-wrap.blurred {
+      filter: blur(9px);
+      pointer-events: none;
+      user-select: none;
+    }
+
+    .osk-row {
+      display: flex;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .osk-key {
+      flex: 1;
+      max-width: 68px;
+      height: 46px;
+      border-radius: 11px;
+      background: var(--kb-key);
+      border: 1px solid var(--border-glass);
+      font-size: 18px;
+      font-weight: 700;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08);
+      position: relative;
+    }
+
+    .osk-key.func {
+      background: var(--kb-key-func);
+      font-size: 13px;
+      font-weight: 800;
+      max-width: 96px;
+    }
+
+    .osk-key.space {
+      max-width: 300px;
+      flex: 4;
+      font-size: 13px;
+    }
+
+    .osk-key.enter-key {
+      background: var(--ok-green);
+      color: #ffffff;
+      max-width: 104px;
+    }
+
+    .osk-key.shift-active {
+      background: var(--accent);
+      color: var(--accent-text);
+    }
+
+    .osk-key.caps-locked {
+      background: var(--accent-strong);
+      color: var(--accent-text);
+      box-shadow: inset 0 -3px 0 #18181b;
+    }
+
+    /* Key Press Pop Feedback (Disabled automatically for password fields!) */
+    .osk-key.key-flash:not(.no-feedback) {
+      background: var(--accent) !important;
+      color: var(--accent-text) !important;
+      transform: translateY(-4px) scale(1.06);
+    }
+
+    /* Password Blur Warning Overlay inside OnScreen Keyboard */
+    .osk-pw-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 15;
+      background: rgba(15, 23, 42, 0.35);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      padding: 16px;
+      text-align: center;
+    }
+
+    .osk-pw-card {
+      background: var(--bg-glass-strong);
+      border: 1px solid var(--border-glass);
+      border-radius: 18px;
+      padding: 18px 22px;
+      box-shadow: var(--shadow-dock);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      max-width: 480px;
+    }
+
+    .osk-pw-text {
+      font-size: 15px;
+      font-weight: 800;
+    }
+
+    .osk-pw-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <div id="app-root"></div>
+
+  <!-- Android-style draggable cursor handle for touch/virtual input -->
+  <div id="android-cursor-handle" title="Cursor verschieben">
+    <svg width="24" height="28" viewBox="0 0 24 28" fill="none">
+      <path d="M12 1C12 1 3 11.2 3 17.5C3 22.4706 7.02944 26.5 12 26.5C16.9706 26.5 21 22.4706 21 17.5C21 11.2 12 1 12 1Z" fill="#FACC15" stroke="#18181B" stroke-width="2"/>
+    </svg>
+  </div>
+
+  <!-- Custom OnScreen Keyboard -->
+  <div id="osk-container"></div>
+
+  <script>
+    (() => {
+      "use strict";
+
+      /* =========================================================================
+         1. CONSTANTS, GIST ENDPOINTS & SECURITY CONFIG
+         ========================================================================= */
+      const DB_GIST_RAW = "https://gist.githubusercontent.com/Kleinlauch/46f62957ea0ba5177d0446bf87790986/raw/database.txt";
+      const CMD_GIST_RAW = "https://gist.githubusercontent.com/Kleinlauch/90bbeb6bb4a33503607805222e591052/raw/command.txt";
+      const LOCAL_SHA512 = "08a06925eb603fb9d2caef4cbff40659a449ae3ac6ca26c561632c53e603e6825fb2bf9d4e863dc4f26d522cdc49690d66a509739e31f7ef060931a2ec042d64";
+
+      const BASE_PATH = window.location.pathname.startsWith("/teach-tools") ? "/teach-tools" : "";
+      const VALID_ROUTES = ["/", "/yt", "/qr", "/dc", "/wb", "/calc", "/admin"];
+
+      const STORAGE_KEYS = {
+        SESSION: "tt_auth_session_v1",
+        FAIL_COUNT: "tt_fail_count_v1",
+        LOCK_PIN: "tt_lock_pin_v1",
+        LAST_ROUTE: "tt_last_route_v1",
+        DARK_MODE: "tt_dark_mode_v1",
+        DASH_OPTS: "tt_dash_opts_v1",
+        WB_BG: "tt_wb_bg_v1"
+      };
+
+      /* Fallback orange alert favicon data URI in case timer-complete.ico is absent */
+      const FALLBACK_ALERT_FAVICON = "data:image/svg+xml," + encodeURIComponent(
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">' +
+        '<rect width="64" height="64" rx="16" fill="#F97316"/>' +
+        '<circle cx="32" cy="32" r="18" fill="none" stroke="#FFFFFF" stroke-width="6"/>' +
+        '<path d="M32 22v11l7 5" fill="none" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round"/>' +
+        '</svg>'
+      );
+
+      /* =========================================================================
+         2. SELF-CONTAINED PURE-JS QR CODE GENERATOR (BYTE MODE, VERSIONS 1..10)
+         ========================================================================= */
+      const QRGen = (() => {
+        const EXP = new Uint8Array(512);
+        const LOG = new Uint8Array(256);
+        let v = 1;
+        for (let i = 0; i < 255; i++) {
+          EXP[i] = v;
+          LOG[v] = i;
+          v <<= 1;
+          if (v & 0x100) v ^= 0x11d;
+        }
+        for (let i = 255; i < 512; i++) EXP[i] = EXP[i - 255];
+
+        const gfMul = (a, b) => (a === 0 || b === 0) ? 0 : EXP[LOG[a] + LOG[b]];
+
+        function rsGeneratorPoly(ecLen) {
+          let poly = [1];
+          for (let i = 0; i < ecLen; i++) {
+            const next = new Array(poly.length + 1).fill(0);
+            const factor = EXP[i];
+            for (let j = 0; j < poly.length; j++) {
+              next[j] ^= poly[j];
+              next[j + 1] ^= gfMul(poly[j], factor);
+            }
+            poly = next;
+          }
+          return poly;
+        }
+
+        function rsEncode(data, ecLen) {
+          const gen = rsGeneratorPoly(ecLen);
+          const res = new Uint8Array(data.length + ecLen);
+          res.set(data);
+          for (let i = 0; i < data.length; i++) {
+            const coef = res[i];
+            if (coef !== 0) {
+              for (let j = 0; j < gen.length; j++) {
+                res[i + j] ^= gfMul(gen[j], coef);
+              }
+            }
+          }
+          return res.slice(data.length);
+        }
+
+        /* Version specs (1..10, Level L, single block or standard blocks) */
+        const VERSIONS = [
+          null,
+          { size: 21, total: 26, ecPerBlock: 7, blocks: [19], align: [] },
+          { size: 25, total: 44, ecPerBlock: 10, blocks: [34], align: [6, 18] },
+          { size: 29, total: 70, ecPerBlock: 15, blocks: [55], align: [6, 22] },
+          { size: 33, total: 100, ecPerBlock: 20, blocks: [80], align: [6, 26] },
+          { size: 37, total: 134, ecPerBlock: 26, blocks: [108], align: [6, 30] },
+          { size: 41, total: 172, ecPerBlock: 18, blocks: [68, 68], align: [6, 34] },
+          { size: 45, total: 196, ecPerBlock: 20, blocks: [78, 78], align: [6, 22, 38] },
+          { size: 49, total: 242, ecPerBlock: 24, blocks: [97, 97], align: [6, 24, 42] },
+          { size: 53, total: 292, ecPerBlock: 30, blocks: [116, 116], align: [6, 26, 46] },
+          { size: 57, total: 346, ecPerBlock: 18, blocks: [68, 68, 69, 69], align: [6, 28, 50] }
+        ];
+
+        function buildMatrix(text) {
+          const bytes = new TextEncoder().encode(text);
+          let ver = 1;
+          while (ver <= 10) {
+            const cap = VERSIONS[ver].blocks.reduce((a, b) => a + b, 0);
+            const overhead = ver <= 9 ? 2 : 3;
+            if (bytes.length + overhead <= cap) break;
+            ver++;
+          }
+          if (ver > 10) ver = 10;
+          const spec = VERSIONS[ver];
+          const dataCap = spec.blocks.reduce((a, b) => a + b, 0);
+          const maxBytes = dataCap - (ver <= 9 ? 2 : 3);
+          const payload = bytes.slice(0, Math.max(0, maxBytes));
+
+          const bits = [];
+          const pushBits = (val, len) => {
+            for (let i = len - 1; i >= 0; i--) bits.push((val >>> i) & 1);
+          };
+
+          pushBits(0b0100, 4);
+          pushBits(payload.length, ver <= 9 ? 8 : 16);
+          for (const b of payload) pushBits(b, 8);
+          pushBits(0, Math.min(4, dataCap * 8 - bits.length));
+          while (bits.length % 8 !== 0) bits.push(0);
+
+          const dataCodewords = new Uint8Array(dataCap);
+          for (let i = 0; i < bits.length / 8; i++) {
+            let byte = 0;
+            for (let b = 0; b < 8; b++) byte = (byte << 1) | bits[i * 8 + b];
+            dataCodewords[i] = byte;
+          }
+          let padToggle = 0;
+          for (let i = bits.length / 8; i < dataCap; i++) {
+            dataCodewords[i] = padToggle === 0 ? 0xec : 0x11;
+            padToggle ^= 1;
+          }
+
+          const dataBlocks = [];
+          const ecBlocks = [];
+          let offset = 0;
+          for (const bLen of spec.blocks) {
+            const slice = dataCodewords.slice(offset, offset + bLen);
+            offset += bLen;
+            dataBlocks.push(slice);
+            ecBlocks.push(rsEncode(slice, spec.ecPerBlock));
+          }
+
+          const finalCodewords = [];
+          const maxDataLen = Math.max(...spec.blocks);
+          for (let i = 0; i < maxDataLen; i++) {
+            for (const blk of dataBlocks) if (i < blk.length) finalCodewords.push(blk[i]);
+          }
+          for (let i = 0; i < spec.ecPerBlock; i++) {
+            for (const ec of ecBlocks) if (i < ec.length) finalCodewords.push(ec[i]);
+          }
+
+          const N = spec.size;
+          const grid = Array.from({ length: N }, () => new Int8Array(N));
+          const reserved = Array.from({ length: N }, () => new Uint8Array(N));
+
+          const setMod = (r, c, val, isRes = true) => {
+            if (r >= 0 && r < N && c >= 0 && c < N) {
+              grid[r][c] = val ? 1 : 0;
+              if (isRes) reserved[r][c] = 1;
+            }
+          };
+
+          const placeFinder = (r0, c0) => {
+            for (let r = -1; r <= 7; r++) {
+              for (let c = -1; c <= 7; c++) {
+                const inBox = r >= 0 && r <= 6 && c >= 0 && c <= 6;
+                const onBorder = r === 0 || r === 6 || c === 0 || c === 6;
+                const inCenter = r >= 2 && r <= 4 && c >= 2 && c <= 4;
+                setMod(r0 + r, c0 + c, inBox && (onBorder || inCenter), true);
+              }
+            }
+          };
+
+          placeFinder(0, 0);
+          placeFinder(0, N - 7);
+          placeFinder(N - 7, 0);
+
+          for (let i = 8; i < N - 8; i++) {
+            setMod(6, i, i % 2 === 0, true);
+            setMod(i, 6, i % 2 === 0, true);
+          }
+
+          if (spec.align.length > 0) {
+            for (const r of spec.align) {
+              for (const c of spec.align) {
+                if (reserved[r][c]) continue;
+                for (let dr = -2; dr <= 2; dr++) {
+                  for (let dc = -2; dc <= 2; dc++) {
+                    const dark = Math.max(Math.abs(dr), Math.abs(dc)) !== 1;
+                    setMod(r + dr, c + dc, dark, true);
+                  }
+                }
+              }
+            }
+          }
+
+          for (let i = 0; i < 9; i++) {
+            if (i !== 6) {
+              reserved[8][i] = 1;
+              reserved[i][8] = 1;
+            }
+          }
+          for (let i = 0; i < 8; i++) {
+            reserved[8][N - 1 - i] = 1;
+            reserved[N - 1 - i][8] = 1;
+          }
+          setMod(N - 8, 8, 1, true);
+
+          if (ver >= 7) {
+            const verBits = {
+              7: 0x07c94, 8: 0x085bc, 9: 0x09a99, 10: 0x0a4d3
+            }[ver];
+            for (let i = 0; i < 18; i++) {
+              const bit = (verBits >>> i) & 1;
+              const r = Math.floor(i / 3);
+              const c = N - 11 + (i % 3);
+              setMod(r, c, bit, true);
+              setMod(c, r, bit, true);
+            }
+          }
+
+          let bitIdx = 0;
+          const totalBits = finalCodewords.length * 8;
+          let dirUp = true;
+          for (let col = N - 1; col > 0; col -= 2) {
+            if (col === 6) col--;
+            for (let step = 0; step < N; step++) {
+              const r = dirUp ? N - 1 - step : step;
+              for (let dc = 0; dc < 2; dc++) {
+                const c = col - dc;
+                if (!reserved[r][c]) {
+                  let bit = 0;
+                  if (bitIdx < totalBits) {
+                    bit = (finalCodewords[bitIdx >>> 3] >>> (7 - (bitIdx & 7))) & 1;
+                    bitIdx++;
+                  }
+                  const masked = ((r + c) % 2 === 0) ? (bit ^ 1) : bit;
+                  grid[r][c] = masked;
+                }
+              }
+            }
+            dirUp = !dirUp;
+          }
+
+          /* Format bits for Level L (01), Mask 0 (000) -> 0x77c4 */
+          const fmt = 0x77c4;
+          const fmtCoords1 = [
+            [8, 0], [8, 1], [8, 2], [8, 3], [8, 4], [8, 5], [8, 7], [8, 8],
+            [7, 8], [5, 8], [4, 8], [3, 8], [2, 8], [1, 8], [0, 8]
+          ];
+          const fmtCoords2 = [
+            [N - 1, 8], [N - 2, 8], [N - 3, 8], [N - 4, 8], [N - 5, 8], [N - 6, 8], [N - 7, 8],
+            [8, N - 8], [8, N - 7], [8, N - 6], [8, N - 5], [8, N - 4], [8, N - 3], [8, N - 2], [8, N - 1]
+          ];
+          for (let i = 0; i < 15; i++) {
+            const bit = (fmt >>> i) & 1;
+            const [r1, c1] = fmtCoords1[i];
+            const [r2, c2] = fmtCoords2[i];
+            grid[r1][c1] = bit;
+            grid[r2][c2] = bit;
+          }
+
+          return grid;
+        }
+
+        function renderToCanvas(text, sizePx = 220) {
+          const matrix = buildMatrix(text);
+          const N = matrix.length;
+          const quiet = 3;
+          const totalMods = N + quiet * 2;
+          const scale = Math.max(4, Math.floor(sizePx / totalMods));
+          const canvas = document.createElement("canvas");
+          canvas.width = totalMods * scale;
+          canvas.height = totalMods * scale;
+          const ctx = canvas.getContext("2d");
+          ctx.fillStyle = "#ffffff";
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+          ctx.fillStyle = "#0f172a";
+          for (let r = 0; r < N; r++) {
+            for (let c = 0; c < N; c++) {
+              if (matrix[r][c]) {
+                ctx.fillRect((c + quiet) * scale, (r + quiet) * scale, scale, scale);
+              }
+            }
+          }
+          return canvas;
+        }
+
+        return { renderToCanvas };
+      })();
+
+      /* =========================================================================
+         3. CLEAN INLINE SVG ICONS (ZERO EMOJIS)
+         ========================================================================= */
+      const ICONS = {
+        home: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/></svg>',
+        gear: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>',
+        logout: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>',
+        keyboard: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2.5"/><line x1="6" y1="9" x2="6.01" y2="9"/><line x1="10" y1="9" x2="10.01" y2="9"/><line x1="14" y1="9" x2="14.01" y2="9"/><line x1="18" y1="9" x2="18.01" y2="9"/><line x1="6" y1="13" x2="6.01" y2="13"/><line x1="18" y1="13" x2="18.01" y2="13"/><line x1="9" y1="15" x2="15" y2="15"/></svg>',
+        eye: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/><circle cx="12" cy="12" r="3"/></svg>',
+        eyeOff: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/></svg>',
+        yt: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="4"/><polygon points="10 9 16 12 10 15 10 9" fill="currentColor" stroke="none"/></svg>',
+        qr: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3z"/><path d="M18 18h3v3h-3z"/><path d="M14 20h2"/></svg>',
+        dc: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg>',
+        wb: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21l4-4 4 4"/><path d="M9 11l2-2 4 4"/></svg>',
+        calc: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2.5"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="11" x2="8.01" y2="11"/><line x1="12" y1="11" x2="12.01" y2="11"/><line x1="16" y1="11" x2="16.01" y2="11"/><line x1="8" y1="15" x2="8.01" y2="15"/><line x1="12" y1="15" x2="12.01" y2="15"/><line x1="16" y1="15" x2="16.01" y2="15"/><line x1="8" y1="19" x2="12" y2="19"/><line x1="16" y1="19" x2="16.01" y2="19"/></svg>',
+        admin: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l7 4v6c0 5-3.5 9-7 10-3.5-1-7-5-7-10V6l7-4z"/><polyline points="9 12 11 14 15 10"/></svg>',
+        timer: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="10" y1="2" x2="14" y2="2"/><line x1="12" y1="14" x2="15" y2="11"/><circle cx="12" cy="14" r="8"/></svg>',
+        close: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>',
+        pen: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/></svg>',
+        eraser: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M20 20H7L3 16c-.8-.8-.8-2 0-2.8L13.4 2.8c.8-.8 2-.8 2.8 0l5 5c.8.8.8 2 0 2.8L12 20"/></svg>',
+        cursor: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4l7.07 17 2.51-7.39L21 11.07z"/></svg>',
+        square: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><rect x="4" y="4" width="16" height="16" rx="2"/></svg>',
+        triangle: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round"><polygon points="12 4 21 20 3 20"/></svg>',
+        circle: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><circle cx="12" cy="12" r="8.5"/></svg>',
+        undo: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/></svg>',
+        trash: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>'
+      };
+
+      /* =========================================================================
+         4. STORAGE & COOKIE UTILITIES
+         ========================================================================= */
+      function setCookie(name, val, days = 30) {
+        const exp = new Date(Date.now() + days * 864e5).toUTCString();
+        document.cookie = `${encodeURIComponent(name)}=${encodeURIComponent(val)}; expires=${exp}; path=/; SameSite=Lax`;
+      }
+
+      function getCookie(name) {
+        const target = encodeURIComponent(name) + "=";
+        for (const part of document.cookie.split("; ")) {
+          if (part.startsWith(target)) return decodeURIComponent(part.slice(target.length));
+        }
+        return null;
+      }
+
+      function clearAllCookiesAndStorage() {
+        document.cookie.split(";").forEach((c) => {
+          const eq = c.indexOf("=");
+          const name = eq > -1 ? c.slice(0, eq).trim() : c.trim();
+          if (name) {
+            document.cookie = `${name}=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/`;
+          }
+        });
+        try { localStorage.clear(); } catch (_) {}
+        try { sessionStorage.clear(); } catch (_) {}
+      }
+
+      function getFailCount() {
+        const ls = parseInt(localStorage.getItem(STORAGE_KEYS.FAIL_COUNT) || "0", 10);
+        const ck = parseInt(getCookie(STORAGE_KEYS.FAIL_COUNT) || "0", 10);
+        return Math.max(isNaN(ls) ? 0 : ls, isNaN(ck) ? 0 : ck);
+      }
+
+      function setFailCount(count) {
+        localStorage.setItem(STORAGE_KEYS.FAIL_COUNT, String(count));
+        setCookie(STORAGE_KEYS.FAIL_COUNT, String(count), 365);
+      }
+
+      function getOrCreateLockPin() {
+        let pin = localStorage.getItem(STORAGE_KEYS.LOCK_PIN) || getCookie(STORAGE_KEYS.LOCK_PIN);
+        if (!pin || !/^\d{8}$/.test(pin)) {
+          const arr = new Uint32Array(1);
+          crypto.getRandomValues(arr);
+          pin = String(10000000 + (arr[0] % 90000000));
+          localStorage.setItem(STORAGE_KEYS.LOCK_PIN, pin);
+          setCookie(STORAGE_KEYS.LOCK_PIN, pin, 365);
+        }
+        return pin;
+      }
+
+      function clearLockState() {
+        setFailCount(0);
+        localStorage.removeItem(STORAGE_KEYS.LOCK_PIN);
+        setCookie(STORAGE_KEYS.LOCK_PIN, "", -1);
+      }
+
+      async function sha512Hex(text) {
+        const data = new TextEncoder().encode(text);
+        const hashBuf = await crypto.subtle.digest("SHA-512", data);
+        return Array.from(new Uint8Array(hashBuf))
+          .map((b) => b.toString(16).padStart(2, "0"))
+          .join("");
+      }
+
+      /* =========================================================================
+         5. APPLICATION STATE
+         ========================================================================= */
+      const state = {
+        siteStatus: "ENABLE", // "ENABLE" | "DISABLE"
+        rawGistText: "",
+        lastGistFetch: null,
+        users: [], // [{ username, password, perms: Set }]
+        currentUser: null, // { username, perms: Set }
+        locked: false,
+        lockPin: null,
+        currentRoute: "/",
+        darkMode: localStorage.getItem(STORAGE_KEYS.DARK_MODE) === "1",
+        dashOpts: (() => {
+          try {
+            return Object.assign(
+              { clockMode: "seconds", showSchedule: true, dateMode: "de", showTimer: true },
+              JSON.parse(localStorage.getItem(STORAGE_KEYS.DASH_OPTS) || "{}")
+            );
+          } catch (_) {
+            return { clockMode: "seconds", showSchedule: true, dateMode: "de", showTimer: true };
+          }
+        })(),
+        bellActiveUntil: 0,
+        lastBellMinuteKey: "",
+        /* Timer / Stopwatch shared exclusive state */
+        chrono: {
+          type: "none", // "none" | "timer" | "stopwatch"
+          running: false,
+          finished: false,
+          timerDurationMs: 0,
+          timerRemainingMs: 0,
+          timerEndTs: 0,
+          swElapsedMs: 0,
+          swStartTs: 0
+        },
+        /* WhiteBoard persistent state across navigation */
+        wb: {
+          bg: localStorage.getItem(STORAGE_KEYS.WB_BG) || "white",
+          tool: "pen", // "pen" | "eraser" | "select" | "rect" | "triangle" | "circle"
+          color: "#0f172a",
+          size: 4,
+          strokes: [], // [{ tool, color, size, points: [{x,y}] }]
+          shapes: [], // [{ id, kind, x, y, w, h, color }]
+          selectedShapeId: null
+        },
+        qrText: ""
+      };
+
+      if (state.darkMode) document.body.classList.add("dark-mode");
+
+      /* =========================================================================
+         6. LIVE GIST FETCHING (CACHE-FREE)
+         ========================================================================= */
+      function parseDatabaseGist(rawText) {
+        state.rawGistText = rawText;
+        state.lastGistFetch = new Date();
+        const lines = rawText.replace(/\r/g, "").split("\n");
+        const firstNonEmpty = (lines.find((l) => l.trim().length > 0) || "").trim().toUpperCase();
+        if (firstNonEmpty === "DISABLE") {
+          state.siteStatus = "DISABLE";
+        } else {
+          state.siteStatus = "ENABLE";
+        }
+
+        const parsedUsers = [];
+        for (const rawLine of lines) {
+          const line = rawLine.trim();
+          if (!line || line.startsWith(";;")) continue;
+          if (line.startsWith("#")) {
+            const parts = line.slice(1).split(";");
+            if (parts.length >= 3) {
+              const username = parts[0].trim();
+              const password = parts[1].trim();
+              const permTokens = parts[2]
+                .split(",")
+                .map((p) => p.trim().toUpperCase())
+                .filter(Boolean);
+              const permSet = new Set(permTokens);
+              if (permSet.has("ADMIN")) {
+                ["YT", "QR", "DC", "WB", "CALC", "ADMIN"].forEach((p) => permSet.add(p));
+              }
+              parsedUsers.push({ username, password, perms: permSet });
+            }
+          }
+        }
+        state.users = parsedUsers;
+      }
+
+      async function fetchDatabaseLive() {
+        const url = `${DB_GIST_RAW}?t=${Date.now()}&r=${Math.random().toString(36).slice(2)}`;
+        const resp = await fetch(url, { cache: "no-store" });
+        if (!resp.ok) throw new Error("Gist DB fetch failed");
+        const text = await resp.text();
+        parseDatabaseGist(text);
+        handleSiteAvailabilityTransition();
+        return text;
+      }
+
+      async function fetchCommandLive() {
+        const url = `${CMD_GIST_RAW}?t=${Date.now()}&r=${Math.random().toString(36).slice(2)}`;
+        const resp = await fetch(url, { cache: "no-store" });
+        if (!resp.ok) return "";
+        return (await resp.text()).trim();
+      }
+
+      function handleSiteAvailabilityTransition() {
+        if (state.siteStatus === "DISABLE") {
+          if (state.currentUser) {
+            localStorage.setItem(STORAGE_KEYS.LAST_ROUTE, state.currentRoute);
+            state.currentUser = null;
+            sessionStorage.removeItem(STORAGE_KEYS.SESSION);
+          }
+          renderApp();
+        } else if (state.siteStatus === "ENABLE") {
+          if (!state.currentUser && document.getElementById("unavailable-screen")) {
+            renderApp();
+          }
+        }
+      }
+
+      /* =========================================================================
+         7. TIMETABLE, BELL & LIVE TAB TITLE ENGINE
+         ========================================================================= */
+      const DAYS_DE = ["Sonntag", "Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag"];
+      const DAYS_EN = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+      const MONTHS_EN = [
+        "January", "February", "March", "April", "May", "June",
+        "July", "August", "September", "October", "November", "December"
+      ];
+
+      function pad2(n) {
+        return String(Math.floor(Math.max(0, n))).padStart(2, "0");
+      }
+
+      function formatHMS(ms) {
+        const totalSec = Math.max(0, Math.ceil(ms / 1000));
+        const h = Math.floor(totalSec / 3600);
+        const m = Math.floor((totalSec % 3600) / 60);
+        const s = totalSec % 60;
+        return `${pad2(h)}:${pad2(m)}:${pad2(s)}`;
+      }
+
+      function formatClockHMS(date) {
+        return `${pad2(date.getHours())}:${pad2(date.getMinutes())}:${pad2(date.getSeconds())}`;
+      }
+
+      function formatDateDE(date) {
+        return `${DAYS_DE[date.getDay()]} ${pad2(date.getDate())}.${pad2(date.getMonth() + 1)}.${date.getFullYear()}`;
+      }
+
+      function formatDateDEDock(date) {
+        return `${DAYS_DE[date.getDay()]}, ${pad2(date.getDate())}.${pad2(date.getMonth() + 1)}.${date.getFullYear()}`;
+      }
+
+      function formatDateEN(date) {
+        const d = date.getDate();
+        const mod100 = d % 100;
+        let suffix = "th";
+        if (mod100 < 11 || mod100 > 13) {
+          if (d % 10 === 1) suffix = "st";
+          else if (d % 10 === 2) suffix = "nd";
+          else if (d % 10 === 3) suffix = "rd";
+        }
+        return `${DAYS_EN[date.getDay()]} ${d}${suffix} ${MONTHS_EN[date.getMonth()]} ${date.getFullYear()}`;
+      }
+
+      function toSec(h, m) {
+        return h * 3600 + m * 60;
+      }
+
+      function getScheduleStatus(now) {
+        const day = now.getDay(); // 0=Sun, 1=Mon..5=Fri, 6=Sat
+        const curSec = now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds();
+
+        if (day === 0 || day === 6) {
+          return { active: false, label: "Wochenende", shortCode: "---", startStr: "--:--", endStr: "--:--", progress: 0 };
+        }
+
+        const blocks = [
+          { label: "1. Stunde", shortCode: "1", start: toSec(7, 40), end: toSec(8, 25), sStr: "07:40", eStr: "08:25" },
+          { label: "2. Stunde", shortCode: "2", start: toSec(8, 25), end: toSec(9, 10), sStr: "08:25", eStr: "09:10" },
+          { label: "1. Pause", shortCode: "P1", start: toSec(9, 10), end: toSec(9, 30), sStr: "09:10", eStr: "09:30" },
+          { label: "3. Stunde", shortCode: "3", start: toSec(9, 30), end: toSec(10, 15), sStr: "09:30", eStr: "10:15" },
+          { label: "5 Min. Pause", shortCode: "BRK", start: toSec(10, 15), end: toSec(10, 20), sStr: "10:15", eStr: "10:20" },
+          { label: "4. Stunde", shortCode: "4", start: toSec(10, 20), end: toSec(11, 5), sStr: "10:20", eStr: "11:05" },
+          { label: "2. Pause", shortCode: "P2", start: toSec(11, 5), end: toSec(11, 20), sStr: "11:05", eStr: "11:20" },
+          { label: "5. Stunde", shortCode: "5", start: toSec(11, 20), end: toSec(12, 5), sStr: "11:20", eStr: "12:05" },
+          { label: "5 Min. Pause", shortCode: "BRK", start: toSec(12, 5), end: toSec(12, 10), sStr: "12:05", eStr: "12:10" },
+          { label: "6. Stunde", shortCode: "6", start: toSec(12, 10), end: toSec(12, 55), sStr: "12:10", eStr: "12:55" }
+        ];
+
+        const hasMittagsschule = day === 1 || day === 2 || day === 4; // Mo, Di, Do
+        if (hasMittagsschule) {
+          blocks.push(
+            { label: "Mittagspause", shortCode: "MITTAGS", start: toSec(12, 55), end: toSec(13, 55), sStr: "12:55", eStr: "13:55" },
+            { label: "Mittagsschule", shortCode: "MS", start: toSec(13, 55), end: toSec(14, 40), sStr: "13:55", eStr: "14:40" },
+            { label: "5 Min. Pause", shortCode: "BRK", start: toSec(14, 40), end: toSec(14, 45), sStr: "14:40", eStr: "14:45" },
+            { label: "Mittagsschule", shortCode: "MS", start: toSec(14, 45), end: toSec(15, 30), sStr: "14:45", eStr: "15:30" }
+          );
+        }
+
+        /* Bell check at exact block transitions (second === 0) */
+        const minuteKey = `${now.getFullYear()}-${now.getMonth()}-${now.getDate()}-${now.getHours()}:${now.getMinutes()}`;
+        if (now.getSeconds() === 0 && state.lastBellMinuteKey !== minuteKey) {
+          const isBoundary = blocks.some((b) => b.start === curSec || b.end === curSec);
+          if (isBoundary) {
+            state.lastBellMinuteKey = minuteKey;
+            triggerBell(10000);
+          }
+        }
+
+        for (const b of blocks) {
+          if (curSec >= b.start && curSec < b.end) {
+            let code = b.shortCode;
+            if (code === "MITTAGS") {
+              /* Alternates smoothly between "Mittags-" and "pause" */
+              code = Math.floor(Date.now() / 1600) % 2 === 0 ? "Mittags-" : "pause";
+            }
+            const pct = Math.min(100, Math.max(0, ((curSec - b.start) / (b.end - b.start)) * 100));
+            return {
+              active: true,
+              label: b.label,
+              shortCode: code,
+              startStr: b.sStr,
+              endStr: b.eStr,
+              progress: pct
+            };
+          }
+        }
+
+        return {
+          active: false,
+          label: curSec < toSec(7, 40) ? "Vor Unterrichtsbeginn" : "Unterrichtsende",
+          shortCode: "---",
+          startStr: "--:--",
+          endStr: "--:--",
+          progress: 0
+        };
+      }
+
+      function triggerBell(durationMs = 10000) {
+        state.bellActiveUntil = Date.now() + durationMs;
+      }
+
+      function setFaviconMode(isAlert) {
+        const link = document.getElementById("app-favicon");
+        if (!link) return;
+        const target = isAlert ? "./timer-complete.ico" : "./favicon.ico";
+        if (link.dataset.mode === (isAlert ? "alert" : "normal")) return;
+        link.dataset.mode = isAlert ? "alert" : "normal";
+        link.onerror = () => {
+          if (isAlert) link.href = FALLBACK_ALERT_FAVICON;
+        };
+        link.href = target;
+      }
+
+      function updateChronoEngine(nowMs) {
+        const c = state.chrono;
+        if (c.type === "timer" && c.running) {
+          const rem = c.timerEndTs - nowMs;
+          if (rem <= 0) {
+            c.timerRemainingMs = 0;
+            c.running = false;
+            c.finished = true;
+          } else {
+            c.timerRemainingMs = rem;
+          }
+        } else if (c.type === "stopwatch" && c.running) {
+          c.swElapsedMs = nowMs - c.swStartTs;
+        }
+      }
+
+      function updateTabTitleAndFavicon(now, sched) {
+        const nowMs = now.getTime();
+        const c = state.chrono;
+
+        /* 1. Finished Timer Alert Mode (highest visual priority until user clicks OK) */
+        if (c.type === "timer" && c.finished) {
+          setFaviconMode(true);
+          const cycle = nowMs % 3500;
+          if (cycle < 500) document.title = "🟨🟨🟨🟨🟨";
+          else if (cycle < 1000) document.title = "⬜⬜⬜⬜⬜";
+          else if (cycle < 1500) document.title = "🟨🟨🟨🟨🟨";
+          else if (cycle < 2000) document.title = "⬜⬜⬜⬜⬜";
+          else document.title = "TIMER ENDE!";
+          return;
+        }
+
+        setFaviconMode(false);
+
+        /* 2. School Bell 10-second override */
+        if (nowMs < state.bellActiveUntil) {
+          document.title = "***KLINGELN***";
+          return;
+        }
+
+        /* 3. Unfocused Tab + Running Timer alternation (5s normal, 2s TIMER: HH:MM:SS) */
+        const isUnfocused = document.hidden || !document.hasFocus();
+        if (isUnfocused && c.type === "timer" && c.running) {
+          const phase = nowMs % 7000;
+          if (phase >= 5000) {
+            document.title = `TIMER: ${formatHMS(c.timerRemainingMs)}`;
+            return;
+          }
+        }
+
+        /* 4. Default Live Tab Title */
+        document.title = `TeachTools | ${sched.shortCode} | ${formatClockHMS(now)}`;
+      }
+
+      /* =========================================================================
+         8. CUSTOM ONSCREEN KEYBOARD & ANDROID-STYLE CARET HANDLE
+         ========================================================================= */
+      const oskState = {
+        activeInput: null,
+        isPassword: false,
+        passwordUnlocked: false,
+        symbolsMode: false,
+        shiftOnce: false,
+        capsLock: false,
+        shiftPressTimer: null
+      };
+
+      const cursorHandle = document.getElementById("android-cursor-handle");
+      let draggingHandle = false;
+
+      function positionCursorHandle(input) {
+        if (!input || document.activeElement !== input) {
+          cursorHandle.style.display = "none";
+          return;
+        }
+        const rect = input.getBoundingClientRect();
+        if (rect.width === 0 && rect.height === 0) {
+          cursorHandle.style.display = "none";
+          return;
+        }
+        const pos = input.selectionStart || 0;
+        const val = input.type === "password" ? "•".repeat(input.value.length) : input.value;
+        const sub = val.slice(0, pos);
+
+        const measurer = document.createElement("span");
+        const style = window.getComputedStyle(input);
+        measurer.style.font = style.font;
+        measurer.style.visibility = "hidden";
+        measurer.style.position = "fixed";
+        measurer.style.whiteSpace = "pre";
+        measurer.textContent = sub;
+        document.body.appendChild(measurer);
+        const textWidth = measurer.getBoundingClientRect().width;
+        document.body.removeChild(measurer);
+
+        const padLeft = parseFloat(style.paddingLeft) || 12;
+        const maxX = rect.right - 36;
+        const x = Math.min(maxX, Math.max(rect.left + padLeft, rect.left + padLeft + textWidth - input.scrollLeft));
+        const y = rect.bottom - 2;
+
+        cursorHandle.style.left = `${x}px`;
+        cursorHandle.style.top = `${y}px`;
+        cursorHandle.style.display = "block";
+      }
+
+      cursorHandle.addEventListener("pointerdown", (e) => {
+        e.preventDefault();
+        draggingHandle = true;
+        cursorHandle.setPointerCapture(e.pointerId);
+      });
+
+      cursorHandle.addEventListener("pointermove", (e) => {
+        if (!draggingHandle || !oskState.activeInput) return;
+        const input = oskState.activeInput;
+        const rect = input.getBoundingClientRect();
+        const style = window.getComputedStyle(input);
+        const padLeft = parseFloat(style.paddingLeft) || 12;
+        const relX = Math.max(0, e.clientX - rect.left - padLeft + input.scrollLeft);
+        const avgCharW = 9.2;
+        const newIdx = Math.min(input.value.length, Math.max(0, Math.round(relX / avgCharW)));
+        input.focus();
+        input.setSelectionRange(newIdx, newIdx);
+        positionCursorHandle(input);
+      });
+
+      cursorHandle.addEventListener("pointerup", (e) => {
+        draggingHandle = false;
+        try { cursorHandle.releasePointerCapture(e.pointerId); } catch (_) {}
+      });
+
+      document.addEventListener("selectionchange", () => {
+        if (document.activeElement && document.activeElement.classList.contains("tt-input")) {
+          oskState.activeInput = document.activeElement;
+          positionCursorHandle(document.activeElement);
+        }
+      });
+
+      document.addEventListener("focusin", (e) => {
+        if (e.target && e.target.classList && e.target.classList.contains("tt-input")) {
+          oskState.activeInput = e.target;
+          positionCursorHandle(e.target);
+          /* If OSK is already open and user tabs/clicks into another input, adapt OSK cleanly */
+          const oskEl = document.getElementById("osk-container");
+          if (oskEl.classList.contains("open")) {
+            const isPw = e.target.dataset.isPassword === "1";
+            if (isPw && !oskState.isPassword) {
+              oskState.isPassword = true;
+              oskState.passwordUnlocked = false;
+            } else if (!isPw) {
+              oskState.isPassword = false;
+              oskState.passwordUnlocked = true;
+            }
+            renderOSK();
+          }
+        }
+      });
+
+      document.addEventListener("click", (e) => {
+        if (!e.target.closest(".tt-input-wrapper") && !e.target.closest("#android-cursor-handle") && !e.target.closest("#osk-container")) {
+          cursorHandle.style.display = "none";
+        }
+      });
+
+      function openOSKForInput(inputEl) {
+        if (!inputEl) return;
+        oskState.activeInput = inputEl;
+        oskState.isPassword = inputEl.dataset.isPassword === "1";
+        oskState.passwordUnlocked = !oskState.isPassword;
+        inputEl.focus();
+        positionCursorHandle(inputEl);
+        renderOSK();
+        document.getElementById("osk-container").classList.add("open");
+      }
+
+      function closeOSK(keepFocus = true) {
+        const inp = oskState.activeInput;
+        document.getElementById("osk-container").classList.remove("open");
+        if (keepFocus && inp) {
+          inp.focus();
+          positionCursorHandle(inp);
+        }
+      }
+
+      function insertAtCursor(input, str) {
+        const start = input.selectionStart ?? input.value.length;
+        const end = input.selectionEnd ?? input.value.length;
+        input.value = input.value.slice(0, start) + str + input.value.slice(end);
+        const nextPos = start + str.length;
+        input.focus();
+        input.setSelectionRange(nextPos, nextPos);
+        input.dispatchEvent(new Event("input", { bubbles: true }));
+        positionCursorHandle(input);
+      }
+
+      function backspaceAtCursor(input) {
+        const start = input.selectionStart ?? input.value.length;
+        const end = input.selectionEnd ?? input.value.length;
+        if (start !== end) {
+          input.value = input.value.slice(0, start) + input.value.slice(end);
+          input.setSelectionRange(start, start);
+        } else if (start > 0) {
+          input.value = input.value.slice(0, start - 1) + input.value.slice(start);
+          input.setSelectionRange(start - 1, start - 1);
+        }
+        input.focus();
+        input.dispatchEvent(new Event("input", { bubbles: true }));
+        positionCursorHandle(input);
+      }
+
+      function triggerEnterOnInput(input) {
+        if (!input) return;
+        const enterEvent = new KeyboardEvent("keydown", {
+          key: "Enter",
+          code: "Enter",
+          keyCode: 13,
+          which: 13,
+          bubbles: true
+        });
+        input.dispatchEvent(enterEvent);
+        const group = input.closest(".tt-input-group");
+        if (group) {
+          const okBtn = group.querySelector(".btn-ok");
+          if (okBtn) okBtn.click();
+        }
+        const form = input.closest("[data-submit-btn]");
+        if (form) {
+          const btn = document.getElementById(form.dataset.submitBtn);
+          if (btn) btn.click();
+        }
+      }
+
+      function renderOSK() {
+        const container = document.getElementById("osk-container");
+        const isUpper = oskState.capsLock || oskState.shiftOnce;
+        const noFeedbackClass = oskState.isPassword ? "no-feedback" : "";
+
+        const letterRows = [
+          ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0"],
+          ["q", "w", "e", "r", "t", "z", "u", "i", "o", "p", "ü"],
+          ["a", "s", "d", "f", "g", "h", "j", "k", "l", "ö", "ä"],
+          ["SHIFT", "y", "x", "c", "v", "b", "n", "m", "BACK"],
+          ["SYM", "LEFT", "SPACE", "RIGHT", "ENTER", "CLOSE"]
+        ];
+
+        const symbolRows = [
+          ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0"],
+          ["@", "#", "$", "%", "&", "*", "-", "+", "(", ")"],
+          ["!", '"', "'", ":", ";", "/", "?", "=", "_", "."],
+          ["ABC", ",", "~", "\\", "|", "[", "]", "{", "}", "BACK"],
+          ["ABC", "LEFT", "SPACE", "RIGHT", "ENTER", "CLOSE"]
+        ];
+
+        const rows = oskState.symbolsMode ? symbolRows : letterRows;
+        const showBlurOverlay = oskState.isPassword && !oskState.passwordUnlocked;
+
+        let html = `<div class="osk-keys-wrap ${showBlurOverlay ? "blurred" : ""}">`;
+        for (const row of rows) {
+          html += `<div class="osk-row">`;
+          for (const key of row) {
+            if (key === "SHIFT") {
+              const cls = oskState.capsLock ? "caps-locked" : (oskState.shiftOnce ? "shift-active" : "");
+              html += `<button type="button" class="osk-key func ${cls} ${noFeedbackClass}" data-osk-act="shift">${oskState.capsLock ? "CAPS" : "Shift"}</button>`;
+            } else if (key === "BACK") {
+              html += `<button type="button" class="osk-key func ${noFeedbackClass}" data-osk-act="back">Löschen</button>`;
+            } else if (key === "SYM" || key === "ABC") {
+              html += `<button type="button" class="osk-key func ${noFeedbackClass}" data-osk-act="sym">${key === "SYM" ? "?123" : "ABC"}</button>`;
+            } else if (key === "LEFT") {
+              html += `<button type="button" class="osk-key func ${noFeedbackClass}" data-osk-act="left">&larr;</button>`;
+            } else if (key === "RIGHT") {
+              html += `<button type="button" class="osk-key func ${noFeedbackClass}" data-osk-act="right">&rarr;</button>`;
+            } else if (key === "SPACE") {
+              html += `<button type="button" class="osk-key space ${noFeedbackClass}" data-osk-char=" ">Leertaste</button>`;
+            } else if (key === "ENTER") {
+              html += `<button type="button" class="osk-key enter-key ${noFeedbackClass}" data-osk-act="enter">Enter</button>`;
+            } else if (key === "CLOSE") {
+              html += `<button type="button" class="osk-key func ${noFeedbackClass}" data-osk-act="close">Schließen</button>`;
+            } else {
+              const disp = isUpper ? key.toUpperCase() : key;
+              html += `<button type="button" class="osk-key ${noFeedbackClass}" data-osk-char="${disp}">${disp}</button>`;
+            }
+          }
+          html += `</div>`;
+        }
+        html += `</div>`;
+
+        if (showBlurOverlay) {
+          html += `
+            <div class="osk-pw-overlay">
+              <div class="osk-pw-card">
+                <div class="osk-pw-text">Für Passwörter wenn möglich Physische Tastatur verwenden</div>
+                <div class="osk-pw-actions">
+                  <button type="button" class="btn-primary" id="osk-pw-close-btn">Tastatur Schließen</button>
+                  <button type="button" class="btn-secondary" id="osk-pw-continue-btn">Trotzdem fortfahren</button>
+                </div>
+              </div>
+            </div>
+          `;
+        }
+
+        container.innerHTML = html;
+
+        if (showBlurOverlay) {
+          document.getElementById("osk-pw-close-btn").addEventListener("click", () => closeOSK(true));
+          document.getElementById("osk-pw-continue-btn").addEventListener("click", () => {
+            oskState.passwordUnlocked = true;
+            renderOSK();
+            if (oskState.activeInput) oskState.activeInput.focus();
+          });
+          return;
+        }
+
+        container.querySelectorAll("[data-osk-char]").forEach((btn) => {
+          btn.addEventListener("pointerdown", (e) => {
+            e.preventDefault();
+            if (!oskState.isPassword) {
+              btn.classList.add("key-flash");
+              setTimeout(() => btn.classList.remove("key-flash"), 140);
+            }
+            const ch = btn.dataset.oskChar;
+            if (oskState.activeInput) {
+              insertAtCursor(oskState.activeInput, ch);
+            }
+            if (oskState.shiftOnce && !oskState.capsLock) {
+              oskState.shiftOnce = false;
+              renderOSK();
+            }
+          });
+        });
+
+        container.querySelectorAll("[data-osk-act]").forEach((btn) => {
+          const act = btn.dataset.oskAct;
+          if (act === "shift") {
+            let holdTriggered = false;
+            btn.addEventListener("pointerdown", (e) => {
+              e.preventDefault();
+              holdTriggered = false;
+              oskState.shiftPressTimer = setTimeout(() => {
+                holdTriggered = true;
+                oskState.capsLock = !oskState.capsLock;
+                oskState.shiftOnce = false;
+                renderOSK();
+              }, 450);
+            });
+            btn.addEventListener("pointerup", (e) => {
+              e.preventDefault();
+              clearTimeout(oskState.shiftPressTimer);
+              if (!holdTriggered) {
+                if (oskState.capsLock) {
+                  oskState.capsLock = false;
+                  oskState.shiftOnce = false;
+                } else {
+                  oskState.shiftOnce = !oskState.shiftOnce;
+                }
+                renderOSK();
+              }
+            });
+            return;
+          }
+
+          btn.addEventListener("pointerdown", (e) => {
+            e.preventDefault();
+            if (!oskState.isPassword) {
+              btn.classList.add("key-flash");
+              setTimeout(() => btn.classList.remove("key-flash"), 140);
+            }
+            const inp = oskState.activeInput;
+            if (act === "back" && inp) backspaceAtCursor(inp);
+            else if (act === "sym") {
+              oskState.symbolsMode = !oskState.symbolsMode;
+              renderOSK();
+            } else if (act === "left" && inp) {
+              const p = Math.max(0, (inp.selectionStart || 0) - 1);
+              inp.focus();
+              inp.setSelectionRange(p, p);
+              positionCursorHandle(inp);
+            } else if (act === "right" && inp) {
+              const p = Math.min(inp.value.length, (inp.selectionStart || 0) + 1);
+              inp.focus();
+              inp.setSelectionRange(p, p);
+              positionCursorHandle(inp);
+            } else if (act === "enter" && inp) {
+              triggerEnterOnInput(inp);
+            } else if (act === "close") {
+              closeOSK(true);
+            }
+          });
+        });
+      }
+
+      function createCustomInput({
+        id,
+        type = "text",
+        placeholder = "",
+        value = "",
+        withOkButton = false,
+        okLabel = "OK",
+        onOk = null,
+        onInput = null
+      }) {
+        const isPasswordField = type === "password";
+        const group = document.createElement("div");
+        group.className = "tt-input-group";
+
+        const wrapper = document.createElement("div");
+        wrapper.className = "tt-input-wrapper";
+
+        const input = document.createElement("input");
+        input.className = "tt-input";
+        input.id = id;
+        input.type = isPasswordField ? "password" : "text";
+        input.placeholder = placeholder;
+        input.value = value;
+        input.autocomplete = "off";
+        input.spellcheck = false;
+        if (isPasswordField) input.dataset.isPassword = "1";
+
+        wrapper.appendChild(input);
+
+        if (isPasswordField) {
+          const eyeBtn = document.createElement("button");
+          eyeBtn.type = "button";
+          eyeBtn.className = "tt-input-icon-btn";
+          eyeBtn.title = "Passwort anzeigen / verbergen";
+          eyeBtn.innerHTML = ICONS.eye;
+          eyeBtn.addEventListener("click", () => {
+            const hidden = input.type === "password";
+            input.type = hidden ? "text" : "password";
+            eyeBtn.innerHTML = hidden ? ICONS.eyeOff : ICONS.eye;
+            input.focus();
+            positionCursorHandle(input);
+          });
+          wrapper.appendChild(eyeBtn);
+        }
+
+        const kbBtn = document.createElement("button");
+        kbBtn.type = "button";
+        kbBtn.className = "tt-input-icon-btn";
+        kbBtn.title = "Bildschirmtastatur öffnen";
+        kbBtn.innerHTML = ICONS.keyboard;
+        kbBtn.addEventListener("click", () => openOSKForInput(input));
+        wrapper.appendChild(kbBtn);
+
+        group.appendChild(wrapper);
+
+        if (withOkButton) {
+          const okBtn = document.createElement("button");
+          okBtn.type = "button";
+          okBtn.className = "btn-ok";
+          okBtn.textContent = okLabel;
+          okBtn.addEventListener("click", () => {
+            if (onOk) onOk(input.value, input);
+          });
+          group.appendChild(okBtn);
+        }
+
+        input.addEventListener("input", () => {
+          wrapper.classList.remove("input-error");
+          positionCursorHandle(input);
+          if (onInput) onInput(input.value, input);
+        });
+
+        input.addEventListener("keydown", (e) => {
+          if (e.key === "Enter") {
+            e.preventDefault();
+            if (onOk) {
+              onOk(input.value, input);
+            } else {
+              const form = input.closest("[data-submit-btn]");
+              if (form) {
+                const sb = document.getElementById(form.dataset.submitBtn);
+                if (sb) sb.click();
+              }
+            }
+          }
+        });
+
+        return { group, wrapper, input };
+      }
+
+      /* =========================================================================
+         9. AUTHENTICATION, URL AUTO-LOGIN, LOCKOUT & ROUTING
+         ========================================================================= */
+      function normalizeRoute(pathname) {
+        let p = pathname;
+        if (BASE_PATH && p.startsWith(BASE_PATH)) {
+          p = p.slice(BASE_PATH.length) || "/";
+        }
+        if (p.length > 1 && p.endsWith("/")) p = p.slice(0, -1);
+        return VALID_ROUTES.includes(p) ? p : "/";
+      }
+
+      function navigateTo(route, replace = false) {
+        const clean = VALID_ROUTES.includes(route) ? route : "/";
+        /* Every route change verifies active authentication! */
+        if (!state.currentUser) {
+          state.currentRoute = "/";
+          renderApp();
+          return;
+        }
+        if (!hasPermissionForRoute(clean)) {
+          state.currentRoute = "/";
+        } else {
+          state.currentRoute = clean;
+        }
+        localStorage.setItem(STORAGE_KEYS.LAST_ROUTE, state.currentRoute);
+        const fullUrl = `${BASE_PATH}${state.currentRoute === "/" ? "/" : state.currentRoute}`;
+        if (replace) history.replaceState({ route: state.currentRoute }, "", fullUrl);
+        else history.pushState({ route: state.currentRoute }, "", fullUrl);
+        closeOSK(false);
+        renderApp();
+      }
+
+      function hasPermissionForRoute(route) {
+        if (!state.currentUser) return false;
+        const p = state.currentUser.perms;
+        if (p.has("ADMIN")) return true;
+        if (route === "/") return true;
+        if (route === "/yt") return p.has("YT");
+        if (route === "/qr") return p.has("QR");
+        if (route === "/dc") return p.has("DC");
+        if (route === "/wb") return p.has("WB");
+        if (route === "/calc") return p.has("CALC");
+        if (route === "/admin") return p.has("ADMIN");
+        return false;
+      }
+
+      async function verifyCredentials(username, password) {
+        if (state.siteStatus === "DISABLE") return null;
+
+        /* Master LOCAL SHA-512 login always works with full permissions */
+        if (username === "LOCAL") {
+          const digest = await sha512Hex(password);
+          if (digest === LOCAL_SHA512) {
+            return {
+              username: "LOCAL",
+              perms: new Set(["ADMIN", "YT", "QR", "DC", "WB", "CALC"])
+            };
+          }
+          return null;
+        }
+
+        /* Exact 100% match against live database Gist */
+        const matched = state.users.find(
+          (u) => u.username === username && u.password === password
+        );
+        if (matched) {
+          return {
+            username: matched.username,
+            perms: new Set(matched.perms)
+          };
+        }
+        return null;
+      }
+
+      async function attemptLogin(username, password, isAutoUrl = false) {
+        if (state.locked || state.siteStatus === "DISABLE") return false;
+
+        try {
+          await fetchDatabaseLive();
+        } catch (_) {}
+
+        if (state.siteStatus === "DISABLE") {
+          renderApp();
+          return false;
+        }
+
+        const validUser = await verifyCredentials(username, password);
+        if (validUser) {
+          clearLockState();
+          state.currentUser = validUser;
+          sessionStorage.setItem(
+            STORAGE_KEYS.SESSION,
+            JSON.stringify({
+              username: validUser.username,
+              perms: Array.from(validUser.perms)
+            })
+          );
+          const targetRoute = hasPermissionForRoute(state.currentRoute)
+            ? state.currentRoute
+            : (hasPermissionForRoute(localStorage.getItem(STORAGE_KEYS.LAST_ROUTE) || "/")
+              ? (localStorage.getItem(STORAGE_KEYS.LAST_ROUTE) || "/")
+              : "/");
+          navigateTo(targetRoute, true);
+          return true;
+        }
+
+        /* Failed login attempt */
+        const fails = getFailCount() + 1;
+        setFailCount(fails);
+        if (fails >= 3) {
+          state.locked = true;
+          state.lockPin = getOrCreateLockPin();
+          closeOSK(false);
+          renderApp();
+          startAuthPinWatcher();
+          return false;
+        }
+
+        if (!isAutoUrl) {
+          const uWrap = document.getElementById("login-user-wrap");
+          const pWrap = document.getElementById("login-pass-wrap");
+          [uWrap, pWrap].forEach((el) => {
+            if (!el) return;
+            el.classList.remove("shake-anim");
+            void el.offsetWidth;
+            el.classList.add("input-error", "shake-anim");
+          });
+        }
+        return false;
+      }
+
+      function logoutUser() {
+        state.currentUser = null;
+        sessionStorage.removeItem(STORAGE_KEYS.SESSION);
+        closeOSK(false);
+        const homeUrl = `${BASE_PATH}/`;
+        history.replaceState({ loggedOut: true }, "", homeUrl);
+        state.currentRoute = "/";
+        renderApp();
+      }
+
+      /* Browser Back/Forward interception: always verify authentication! */
+      window.addEventListener("popstate", () => {
+        if (!state.currentUser) {
+          history.replaceState({ loggedOut: true }, "", `${BASE_PATH}/`);
+          state.currentRoute = "/";
+          renderApp();
+          return;
+        }
+        const requested = normalizeRoute(window.location.pathname);
+        if (!hasPermissionForRoute(requested)) {
+          navigateTo("/", true);
+        } else {
+          state.currentRoute = requested;
+          renderApp();
+        }
+      });
+
+      /* Tab close / reload warning (Formularbestätigung) */
+      window.addEventListener("beforeunload", (e) => {
+        if (state.currentUser || state.locked) {
+          e.preventDefault();
+          e.returnValue = "";
+        }
+      });
+
+      /* =========================================================================
+         10. AUTHPIN LOCKOUT POLLING LOOP
+         ========================================================================= */
+      let authPinInterval = null;
+
+      function startAuthPinWatcher() {
+        if (authPinInterval) clearInterval(authPinInterval);
+        const checkCmd = async () => {
+          if (!state.locked) {
+            clearInterval(authPinInterval);
+            authPinInterval = null;
+            return;
+          }
+          const cmdContent = await fetchCommandLive();
+          if (cmdContent === state.lockPin) {
+            clearInterval(authPinInterval);
+            authPinInterval = null;
+            clearLockState();
+            state.locked = false;
+            state.lockPin = null;
+            renderApp();
+          }
+        };
+        checkCmd();
+        authPinInterval = setInterval(checkCmd, 2500);
+      }
+
+      /* =========================================================================
+         11. VIEW RENDERERS
+         ========================================================================= */
+      function renderApp() {
+        const root = document.getElementById("app-root");
+        root.innerHTML = "";
+        cursorHandle.style.display = "none";
+
+        /* Gate 1: Site globally disabled via Gist line 1 */
+        if (state.siteStatus === "DISABLE") {
+          root.innerHTML = `
+            <div class="gate-screen" id="unavailable-screen">
+              <div class="gate-card" style="text-align:center; align-items:center;">
+                <div class="gate-badge">TT</div>
+                <h1 class="gate-title">Die Webseite ist derzeit nicht verfügbar!</h1>
+              </div>
+            </div>
+          `;
+          return;
+        }
+
+        /* Gate 2: 3 Failed Attempts -> AuthPIN Lock Screen (Strictly NO instructions) */
+        if (state.locked) {
+          const pin = getOrCreateLockPin();
+          state.lockPin = pin;
+          const screen = document.createElement("div");
+          screen.className = "authpin-screen";
+          screen.innerHTML = `
+            <div class="authpin-heading">AuthPIN</div>
+            <div class="authpin-code">${pin}</div>
+            <div class="authpin-qr-box" id="authpin-qr-target"></div>
+          `;
+          root.appendChild(screen);
+          const qrCanvas = QRGen.renderToCanvas(pin, 220);
+          document.getElementById("authpin-qr-target").appendChild(qrCanvas);
+          return;
+        }
+
+        /* Gate 3: Not authenticated -> Render ONLY Login screen (Protected views not in DOM) */
+        if (!state.currentUser) {
+          renderLoginScreen(root);
+          return;
+        }
+
+        /* Authenticated Workspace + Persistent Bottom Dock */
+        const workspace = document.createElement("main");
+        workspace.className = "workspace";
+        root.appendChild(workspace);
+
+        const route = hasPermissionForRoute(state.currentRoute) ? state.currentRoute : "/";
+        if (route === "/") renderHomeView(workspace);
+        else if (route === "/yt") renderYouTubeView(workspace);
+        else if (route === "/qr") renderQRView(workspace);
+        else if (route === "/dc") renderDashScreenView(workspace);
+        else if (route === "/wb") renderWhiteBoardView(workspace);
+        else if (route === "/calc") renderCalcView(workspace);
+        else if (route === "/admin") renderAdminView(workspace);
+
+        renderBottomDock(root, route);
+      }
+
+      /* --- LOGIN SCREEN --- */
+      function renderLoginScreen(root) {
+        const screen = document.createElement("div");
+        screen.className = "gate-screen";
+
+        const card = document.createElement("div");
+        card.className = "gate-card";
+        card.dataset.submitBtn = "login-submit-btn";
+
+        card.innerHTML = `
+          <div class="gate-brand">
+            <div class="gate-badge">TT</div>
+            <h1 class="gate-title">TeachTools</h1>
+          </div>
+        `;
+
+        const userFieldWrap = document.createElement("div");
+        userFieldWrap.innerHTML = `<div class="gate-field-label">Benutzername</div>`;
+        const userInpObj = createCustomInput({
+          id: "login-user-input",
+          type: "text",
+          placeholder: "Benutzername",
+          onInput: () => {
+            document.getElementById("login-user-wrap")?.classList.remove("input-error");
+            document.getElementById("login-pass-wrap")?.classList.remove("input-error");
+          }
+        });
+        userInpObj.wrapper.id = "login-user-wrap";
+        userFieldWrap.appendChild(userInpObj.group);
+        card.appendChild(userFieldWrap);
+
+        const passFieldWrap = document.createElement("div");
+        passFieldWrap.innerHTML = `<div class="gate-field-label">Passwort</div>`;
+        const passInpObj = createCustomInput({
+          id: "login-pass-input",
+          type: "password",
+          placeholder: "Passwort",
+          withOkButton: true,
+          okLabel: "OK",
+          onOk: () => {
+            attemptLogin(userInpObj.input.value.trim(), passInpObj.input.value);
+          },
+          onInput: () => {
+            document.getElementById("login-user-wrap")?.classList.remove("input-error");
+            document.getElementById("login-pass-wrap")?.classList.remove("input-error");
+          }
+        });
+        passInpObj.wrapper.id = "login-pass-wrap";
+        passInpObj.group.querySelector(".btn-ok").id = "login-submit-btn";
+        passFieldWrap.appendChild(passInpObj.group);
+        card.appendChild(passFieldWrap);
+
+        screen.appendChild(card);
+        root.appendChild(screen);
+      }
+
+      /* --- STARTSEITE (HOME) --- */
+      function renderHomeView(container) {
+        const perms = state.currentUser.perms;
+        const tools = [
+          {
+            perm: "YT",
+            route: "/yt",
+            title: "Werbefreier YouTube Player",
+            desc: "YouTube-Links direkt ohne Werbung in einem neuen Tab öffnen.",
+            icon: ICONS.yt
+          },
+          {
+            perm: "QR",
+            route: "/qr",
+            title: "QR-Code Generator",
+            desc: "Links oder Texte live als QR-Code erzeugen und als Bild kopieren.",
+            icon: ICONS.qr
+          },
+          {
+            perm: "DC",
+            route: "/dc",
+            title: "DashScreen",
+            desc: "Große Uhrzeit, Stundenplan-Fortschritt, Datum und Timer-Anzeige.",
+            icon: ICONS.dc
+          },
+          {
+            perm: "WB",
+            route: "/wb",
+            title: "WhiteBoard",
+            desc: "Interaktive Tafel mit Stiften, Hintergründen und verschiebbaren Formen.",
+            icon: ICONS.wb
+          },
+          {
+            perm: "CALC",
+            route: "/calc",
+            title: "Taschenrechner",
+            desc: "Digitaler Rechner für den Unterricht (aktuell in Vorbereitung).",
+            icon: ICONS.calc
+          },
+          {
+            perm: "ADMIN",
+            route: "/admin",
+            title: "Admin",
+            desc: "Benutzer-Gist im Klartext prüfen, live aktualisieren und Klingeln testen.",
+            icon: ICONS.admin
+          }
+        ];
+
+        const home = document.createElement("div");
+        home.className = "home-container";
+        home.innerHTML = `
+          <div class="home-header">
+            <div class="home-logo-mark">${ICONS.dc}</div>
+            <h1 class="home-title">TeachTools</h1>
+          </div>
+          <div class="tools-grid" id="home-tools-grid"></div>
+        `;
+        container.appendChild(home);
+
+        const grid = home.querySelector("#home-tools-grid");
+        for (const t of tools) {
+          if (!perms.has(t.perm) && !perms.has("ADMIN")) continue;
+          const card = document.createElement("button");
+          card.type = "button";
+          card.className = "tool-card";
+          card.innerHTML = `
+            <div class="tool-card-icon">${t.icon}</div>
+            <div class="tool-card-title">${t.title}</div>
+            <div class="tool-card-desc">${t.desc}</div>
+          `;
+          card.addEventListener("click", () => navigateTo(t.route));
+          grid.appendChild(card);
+        }
+      }
+
+      /* --- WERBEFREIER YOUTUBE PLAYER (/yt) --- */
+      function renderYouTubeView(container) {
+        const nav = document.createElement("div");
+        nav.className = "top-nav-bar";
+        nav.innerHTML = `<button type="button" class="glass-pill-btn" id="yt-home-btn">${ICONS.home}<span>zur Startseite</span></button>`;
+        container.appendChild(nav);
+        nav.querySelector("#yt-home-btn").addEventListener("click", () => navigateTo("/"));
+
+        const center = document.createElement("div");
+        center.className = "subpage-center";
+        const card = document.createElement("div");
+        card.className = "subpage-card";
+        card.innerHTML = `<h2 class="subpage-heading">Werbefreier YouTube Player</h2>`;
+
+        const handleOpenYT = (rawVal, inputEl) => {
+          const trimmed = rawVal.trim();
+          if (!trimmed) return;
+          let targetUrl = trimmed;
+          if (!/^https?:\/\//i.test(targetUrl)) {
+            targetUrl = "https://" + targetUrl;
+          }
+          /* Convert youtu.be/ID or replace youtube.com -> yout-ube.com */
+          targetUrl = targetUrl
+            .replace(/^https?:\/\/(www\.|m\.)?youtu\.be\/([^?&]+)/i, "https://yout-ube.com/watch?v=$2")
+            .replace(/youtube\.com/gi, "yout-ube.com");
+
+          window.open(targetUrl, "_blank", "noopener,noreferrer");
+          inputEl.value = "";
+          closeOSK(false);
+        };
+
+        const inpObj = createCustomInput({
+          id: "yt-url-input",
+          type: "text",
+          placeholder: "https://youtube.com/watch?v=...",
+          withOkButton: true,
+          okLabel: "OK",
+          onOk: handleOpenYT
+        });
+
+        card.appendChild(inpObj.group);
+        center.appendChild(card);
+        container.appendChild(center);
+      }
+
+      /* --- QR-CODE GENERATOR (/qr) --- */
+      function renderQRView(container) {
+        const nav = document.createElement("div");
+        nav.className = "top-nav-bar";
+        nav.innerHTML = `<button type="button" class="glass-pill-btn" id="qr-home-btn">${ICONS.home}<span>zur Startseite</span></button>`;
+        container.appendChild(nav);
+        nav.querySelector("#qr-home-btn").addEventListener("click", () => navigateTo("/"));
+
+        const center = document.createElement("div");
+        center.className = "subpage-center";
+        const card = document.createElement("div");
+        card.className = "subpage-card";
+
+        const stage = document.createElement("div");
+        stage.className = "qr-live-stage";
+        card.appendChild(stage);
+
+        let currentCanvas = null;
+
+        const updateQRStage = (val) => {
+          state.qrText = val;
+          stage.innerHTML = "";
+          if (!val) {
+            currentCanvas = null;
+            const ph = document.createElement("div");
+            ph.className = "qr-placeholder-text";
+            ph.textContent = "Link oder Text eintragen";
+            stage.appendChild(ph);
+            return;
+          }
+
+          const wrap = document.createElement("div");
+          wrap.className = "qr-canvas-wrap";
+          currentCanvas = QRGen.renderToCanvas(val, 220);
+          wrap.appendChild(currentCanvas);
+          stage.appendChild(wrap);
+
+          const copyBtn = document.createElement("button");
+          copyBtn.type = "button";
+          copyBtn.className = "btn-primary";
+          copyBtn.textContent = "Kopieren";
+          copyBtn.addEventListener("click", async () => {
+            if (!currentCanvas) return;
+            currentCanvas.toBlob(async (blob) => {
+              if (!blob) return;
+              try {
+                await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]);
+                copyBtn.textContent = "Kopiert";
+                setTimeout(() => { copyBtn.textContent = "Kopieren"; }, 1600);
+              } catch (_) {
+                copyBtn.textContent = "Nicht unterstützt";
+                setTimeout(() => { copyBtn.textContent = "Kopieren"; }, 1600);
+              }
+            }, "image/png");
+          });
+          stage.appendChild(copyBtn);
+        };
+
+        const inpObj = createCustomInput({
+          id: "qr-text-input",
+          type: "text",
+          placeholder: "Text oder URL eingeben",
+          value: state.qrText,
+          withOkButton: true,
+          okLabel: "OK",
+          onOk: (val) => updateQRStage(val),
+          onInput: (val) => updateQRStage(val)
+        });
+
+        card.appendChild(inpObj.group);
+        center.appendChild(card);
+        container.appendChild(center);
+
+        updateQRStage(state.qrText);
+      }
+
+      /* --- DASHSCREEN (/dc) --- */
+      let lastDashClockStr = "";
+
+      function renderDashScreenView(container) {
+        lastDashClockStr = "";
+        const view = document.createElement("div");
+        view.className = "dashscreen-view";
+
+        const nav = document.createElement("div");
+        nav.className = "top-nav-bar";
+        nav.innerHTML = `
+          <button type="button" class="glass-icon-btn" id="dc-gear-btn" title="DashScreen Optionen">${ICONS.gear}</button>
+          <button type="button" class="glass-pill-btn" id="dc-home-btn">${ICONS.home}<span>zur Startseite</span></button>
+        `;
+        view.appendChild(nav);
+
+        nav.querySelector("#dc-home-btn").addEventListener("click", () => navigateTo("/"));
+        nav.querySelector("#dc-gear-btn").addEventListener("click", openDashOptionsModal);
+
+        const content = document.createElement("div");
+        content.id = "dashscreen-live-content";
+        content.style.cssText = "width:100%; display:flex; flex-direction:column; align-items:center;";
+        view.appendChild(content);
+
+        container.appendChild(view);
+        updateDashScreenLiveDOM();
+      }
+
+      function updateDashScreenLiveDOM() {
+        const content = document.getElementById("dashscreen-live-content");
+        if (!content) return;
+
+        const now = new Date();
+        const sched = getScheduleStatus(now);
+        const opts = state.dashOpts;
+
+        /* 1. Clock with smooth digit-slide animation */
+        let clockEl = document.getElementById("dc-clock-display");
+        if (opts.clockMode === "off") {
+          if (clockEl) clockEl.remove();
+          lastDashClockStr = "";
+        } else {
+          const timeStr = opts.clockMode === "hm"
+            ? `${pad2(now.getHours())}:${pad2(now.getMinutes())}`
+            : formatClockHMS(now);
+
+          if (!clockEl) {
+            clockEl = document.createElement("div");
+            clockEl.id = "dc-clock-display";
+            clockEl.className = "dash-clock";
+            content.prepend(clockEl);
+          }
+
+          if (clockEl.children.length !== timeStr.length) {
+            clockEl.innerHTML = "";
+            for (let i = 0; i < timeStr.length; i++) {
+              const slot = document.createElement("span");
+              slot.className = "digit-slot";
+              const span = document.createElement("span");
+              span.className = "digit-val";
+              span.textContent = timeStr[i];
+              slot.appendChild(span);
+              clockEl.appendChild(slot);
+            }
+            lastDashClockStr = timeStr;
+          } else if (lastDashClockStr !== timeStr) {
+            for (let i = 0; i < timeStr.length; i++) {
+              if (lastDashClockStr[i] !== timeStr[i]) {
+                const slot = clockEl.children[i];
+                slot.innerHTML = "";
+                const span = document.createElement("span");
+                span.className = "digit-val digit-enter";
+                span.textContent = timeStr[i];
+                slot.appendChild(span);
+              }
+            }
+            lastDashClockStr = timeStr;
+          }
+        }
+
+        /* 2. Schedule Info & Pill Bar */
+        let schedBox = document.getElementById("dc-schedule-box");
+        if (!opts.showSchedule) {
+          if (schedBox) schedBox.remove();
+        } else {
+          if (!schedBox) {
+            schedBox = document.createElement("div");
+            schedBox.id = "dc-schedule-box";
+            schedBox.className = "dash-schedule-box";
+            schedBox.innerHTML = `
+              <div class="dash-period-header">
+                <span class="dash-time-edge" id="dc-start-time"></span>
+                <div class="dash-progress-track"><div class="dash-progress-fill" id="dc-top-fill"></div></div>
+                <span class="dash-time-edge right" id="dc-end-time"></span>
+              </div>
+              <div class="dash-pill">
+                <span class="dash-pill-label" id="dc-pill-label"></span>
+                <div class="dash-progress-track"><div class="dash-progress-fill" id="dc-pill-fill"></div></div>
+              </div>
+            `;
+            content.appendChild(schedBox);
+          }
+          document.getElementById("dc-start-time").textContent = sched.startStr;
+          document.getElementById("dc-end-time").textContent = sched.endStr;
+          document.getElementById("dc-top-fill").style.width = `${sched.progress}%`;
+          document.getElementById("dc-pill-label").textContent = sched.label;
+          document.getElementById("dc-pill-fill").style.width = `${sched.progress}%`;
+        }
+
+        /* 3. Date Display */
+        let dateEl = document.getElementById("dc-date-display");
+        if (opts.dateMode === "off") {
+          if (dateEl) dateEl.remove();
+        } else {
+          if (!dateEl) {
+            dateEl = document.createElement("div");
+            dateEl.id = "dc-date-display";
+            dateEl.className = "dash-date";
+            content.appendChild(dateEl);
+          }
+          dateEl.textContent = opts.dateMode === "en" ? formatDateEN(now) : formatDateDE(now);
+        }
+
+        /* 4. Active Timer / Stopwatch Banner on DashScreen */
+        let timerBox = document.getElementById("dc-timer-banner");
+        const c = state.chrono;
+        const showBanner = opts.showTimer && c.type !== "none";
+        if (!showBanner) {
+          if (timerBox) timerBox.remove();
+        } else {
+          if (!timerBox) {
+            timerBox = document.createElement("div");
+            timerBox.id = "dc-timer-banner";
+            timerBox.className = "dash-timer-banner";
+            timerBox.innerHTML = `
+              <div class="dash-timer-top">
+                <div>
+                  <div style="font-size:12px; font-weight:800; color:var(--text-muted);" id="dc-chrono-kind"></div>
+                  <div class="dash-timer-readout" id="dc-chrono-val"></div>
+                </div>
+                <div class="dash-timer-actions">
+                  <button type="button" class="btn-secondary" id="dc-chrono-pause-btn"></button>
+                  <button type="button" class="btn-secondary" id="dc-chrono-stop-btn">Stoppen</button>
+                  <button type="button" class="btn-primary" id="dc-chrono-edit-btn">Bearbeiten</button>
+                </div>
+              </div>
+              <div class="dash-progress-track" id="dc-chrono-track">
+                <div class="dash-progress-fill" id="dc-chrono-fill"></div>
+              </div>
+            `;
+            content.appendChild(timerBox);
+
+            document.getElementById("dc-chrono-pause-btn").addEventListener("click", () => {
+              toggleChronoPauseResume();
+              updateDashScreenLiveDOM();
+            });
+            document.getElementById("dc-chrono-stop-btn").addEventListener("click", () => {
+              stopAndResetChrono();
+              updateDashScreenLiveDOM();
+            });
+            document.getElementById("dc-chrono-edit-btn").addEventListener("click", () => {
+              openChronoModal();
+            });
+          }
+
+          const isTimer = c.type === "timer";
+          document.getElementById("dc-chrono-kind").textContent = isTimer
+            ? (c.finished ? "TIMER ABGELAUFEN" : "LAUFENDER TIMER")
+            : "STOPPUHR";
+          document.getElementById("dc-chrono-val").textContent = isTimer
+            ? formatHMS(c.timerRemainingMs)
+            : formatHMS(c.swElapsedMs);
+
+          const pauseBtn = document.getElementById("dc-chrono-pause-btn");
+          if (c.finished) {
+            pauseBtn.textContent = "OK";
+          } else {
+            pauseBtn.textContent = c.running ? "Pausieren" : "Fortsetzen";
+          }
+
+          const track = document.getElementById("dc-chrono-track");
+          if (isTimer && c.timerDurationMs > 0) {
+            track.style.display = "block";
+            const pct = Math.min(100, Math.max(0, (c.timerRemainingMs / c.timerDurationMs) * 100));
+            document.getElementById("dc-chrono-fill").style.width = `${pct}%`;
+          } else {
+            track.style.display = "none";
+          }
+        }
+      }
+
+      function openDashOptionsModal() {
+        const backdrop = document.createElement("div");
+        backdrop.className = "modal-backdrop";
+
+        const renderModalContent = () => {
+          const o = state.dashOpts;
+          backdrop.innerHTML = `
+            <div class="modal-box">
+              <div class="modal-header">
+                <div class="modal-title">DashScreen Optionen</div>
+                <button type="button" class="tt-input-icon-btn" id="dc-opt-close">${ICONS.close}</button>
+              </div>
+              <div class="setting-row">
+                <strong>Uhrzeit</strong>
+                <div class="segmented-group">
+                  <button type="button" class="seg-btn ${o.clockMode === "seconds" ? "active" : ""}" data-clock="seconds">HH:MM:SS</button>
+                  <button type="button" class="seg-btn ${o.clockMode === "hm" ? "active" : ""}" data-clock="hm">HH:MM</button>
+                  <button type="button" class="seg-btn ${o.clockMode === "off" ? "active" : ""}" data-clock="off">Aus</button>
+                </div>
+              </div>
+              <div class="setting-row">
+                <strong>Stundeninfo</strong>
+                <div class="segmented-group">
+                  <button type="button" class="seg-btn ${o.showSchedule ? "active" : ""}" data-sched="1">Ein</button>
+                  <button type="button" class="seg-btn ${!o.showSchedule ? "active" : ""}" data-sched="0">Aus</button>
+                </div>
+              </div>
+              <div class="setting-row">
+                <strong>Datum</strong>
+                <div class="segmented-group">
+                  <button type="button" class="seg-btn ${o.dateMode === "de" ? "active" : ""}" data-date="de">Deutsch</button>
+                  <button type="button" class="seg-btn ${o.dateMode === "en" ? "active" : ""}" data-date="en">Englisch</button>
+                  <button type="button" class="seg-btn ${o.dateMode === "off" ? "active" : ""}" data-date="off">Aus</button>
+                </div>
+              </div>
+              <div class="setting-row">
+                <strong>Timer / Stoppuhr</strong>
+                <div class="segmented-group">
+                  <button type="button" class="seg-btn ${o.showTimer ? "active" : ""}" data-tmr="1">Ein</button>
+                  <button type="button" class="seg-btn ${!o.showTimer ? "active" : ""}" data-tmr="0">Aus</button>
+                </div>
+              </div>
+            </div>
+          `;
+
+          const saveOpts = () => {
+            localStorage.setItem(STORAGE_KEYS.DASH_OPTS, JSON.stringify(state.dashOpts));
+            lastDashClockStr = "";
+            updateDashScreenLiveDOM();
+            renderModalContent();
+          };
+
+          backdrop.querySelector("#dc-opt-close").addEventListener("click", () => backdrop.remove());
+          backdrop.querySelectorAll("[data-clock]").forEach((b) => {
+            b.addEventListener("click", () => { state.dashOpts.clockMode = b.dataset.clock; saveOpts(); });
+          });
+          backdrop.querySelectorAll("[data-sched]").forEach((b) => {
+            b.addEventListener("click", () => { state.dashOpts.showSchedule = b.dataset.sched === "1"; saveOpts(); });
+          });
+          backdrop.querySelectorAll("[data-date]").forEach((b) => {
+            b.addEventListener("click", () => { state.dashOpts.dateMode = b.dataset.date; saveOpts(); });
+          });
+          backdrop.querySelectorAll("[data-tmr]").forEach((b) => {
+            b.addEventListener("click", () => { state.dashOpts.showTimer = b.dataset.tmr === "1"; saveOpts(); });
+          });
+        };
+
+        backdrop.addEventListener("click", (e) => {
+          if (e.target === backdrop) backdrop.remove();
+        });
+
+        renderModalContent();
+        document.body.appendChild(backdrop);
+      }
+
+      /* --- WHITEBOARD (/wb) --- */
+      function renderWhiteBoardView(container) {
+        const wbWrap = document.createElement("div");
+        wbWrap.className = `wb-container bg-${state.wb.bg}`;
+
+        /* Top-Left House + Gear Button */
+        const topLeftNav = document.createElement("div");
+        topLeftNav.className = "top-nav-bar left-aligned";
+        topLeftNav.innerHTML = `
+          <button type="button" class="glass-pill-btn" id="wb-home-btn">${ICONS.home}<span>zur Startseite</span></button>
+          <button type="button" class="glass-icon-btn" id="wb-gear-btn" title="Hintergrund wählen">${ICONS.gear}</button>
+        `;
+        wbWrap.appendChild(topLeftNav);
+
+        topLeftNav.querySelector("#wb-home-btn").addEventListener("click", () => navigateTo("/"));
+        topLeftNav.querySelector("#wb-gear-btn").addEventListener("click", () => openWhiteBoardOptionsModal(wbWrap));
+
+        /* Shape Inspector (shown when a vector shape is selected) */
+        const inspector = document.createElement("div");
+        inspector.className = "wb-shape-inspector hidden";
+        inspector.id = "wb-shape-inspector";
+        wbWrap.appendChild(inspector);
+
+        /* Left Floating Toolbar */
+        const toolbar = document.createElement("div");
+        toolbar.className = "wb-toolbar";
+
+        const COLORS = ["#0f172a", "#facc15", "#ef4444", "#2563eb", "#16a34a", "#f97316", "#9333ea", "#64748b"];
+        const SIZES = [3, 6, 12];
+
+        const renderToolbar = () => {
+          const t = state.wb.tool;
+          toolbar.innerHTML = `
+            <button type="button" class="wb-tool-btn ${t === "pen" ? "active" : ""}" data-wb-tool="pen" title="Stift">${ICONS.pen}</button>
+            <button type="button" class="wb-tool-btn ${t === "eraser" ? "active" : ""}" data-wb-tool="eraser" title="Radiergummi">${ICONS.eraser}</button>
+            <button type="button" class="wb-tool-btn ${t === "select" ? "active" : ""}" data-wb-tool="select" title="Formen auswählen / verschieben">${ICONS.cursor}</button>
+            <div class="wb-divider"></div>
+            <button type="button" class="wb-tool-btn ${t === "rect" ? "active" : ""}" data-wb-tool="rect" title="Quadrat / Rechteck">${ICONS.square}</button>
+            <button type="button" class="wb-tool-btn ${t === "triangle" ? "active" : ""}" data-wb-tool="triangle" title="Dreieck">${ICONS.triangle}</button>
+            <button type="button" class="wb-tool-btn ${t === "circle" ? "active" : ""}" data-wb-tool="circle" title="Kreis">${ICONS.circle}</button>
+            <div class="wb-divider"></div>
+            <div class="wb-size-row">
+              ${SIZES.map((s) => `<button type="button" class="wb-size-btn ${state.wb.size === s ? "active" : ""}" data-wb-size="${s}">${s}px</button>`).join("")}
+            </div>
+            <div class="wb-divider"></div>
+            <div class="wb-color-grid">
+              ${COLORS.map((col) => `<button type="button" class="wb-color-dot ${state.wb.color === col ? "active" : ""}" data-wb-color="${col}" style="background:${col};"></button>`).join("")}
+            </div>
+            <div class="wb-divider"></div>
+            <button type="button" class="wb-tool-btn" id="wb-undo-btn" title="Rückgängig">${ICONS.undo}</button>
+            <button type="button" class="wb-tool-btn" id="wb-clear-btn" title="Tafel leeren">${ICONS.trash}</button>
+          `;
+
+          toolbar.querySelectorAll("[data-wb-tool]").forEach((btn) => {
+            btn.addEventListener("click", () => {
+              state.wb.tool = btn.dataset.wbTool;
+              if (state.wb.tool !== "select") state.wb.selectedShapeId = null;
+              renderToolbar();
+              redrawAllWB();
+            });
+          });
+
+          toolbar.querySelectorAll("[data-wb-size]").forEach((btn) => {
+            btn.addEventListener("click", () => {
+              state.wb.size = parseInt(btn.dataset.wbSize, 10);
+              renderToolbar();
+            });
+          });
+
+          toolbar.querySelectorAll("[data-wb-color]").forEach((btn) => {
+            btn.addEventListener("click", () => {
+              state.wb.color = btn.dataset.wbColor;
+              if (state.wb.selectedShapeId) {
+                const shp = state.wb.shapes.find((s) => s.id === state.wb.selectedShapeId);
+                if (shp) shp.color = state.wb.color;
+              }
+              renderToolbar();
+              redrawAllWB();
+            });
+          });
+
+          toolbar.querySelector("#wb-undo-btn").addEventListener("click", () => {
+            if (state.wb.strokes.length > 0) state.wb.strokes.pop();
+            else if (state.wb.shapes.length > 0) state.wb.shapes.pop();
+            redrawAllWB();
+          });
+
+          toolbar.querySelector("#wb-clear-btn").addEventListener("click", () => {
+            state.wb.strokes = [];
+            state.wb.shapes = [];
+            state.wb.selectedShapeId = null;
+            redrawAllWB();
+          });
+        };
+
+        const drawCanvas = document.createElement("canvas");
+        drawCanvas.id = "wb-draw-canvas";
+        const shapeCanvas = document.createElement("canvas");
+        shapeCanvas.id = "wb-shape-canvas";
+
+        wbWrap.appendChild(toolbar);
+        wbWrap.appendChild(drawCanvas);
+        wbWrap.appendChild(shapeCanvas);
+        container.appendChild(wbWrap);
+
+        const dCtx = drawCanvas.getContext("2d");
+        const sCtx = shapeCanvas.getContext("2d");
+
+        function resizeCanvases() {
+          const rect = wbWrap.getBoundingClientRect();
+          drawCanvas.width = rect.width;
+          drawCanvas.height = rect.height;
+          shapeCanvas.width = rect.width;
+          shapeCanvas.height = rect.height;
+          redrawAllWB();
+        }
+
+        function updateShapeInspector() {
+          const shp = state.wb.shapes.find((s) => s.id === state.wb.selectedShapeId);
+          if (!shp) {
+            inspector.classList.add("hidden");
+            return;
+          }
+          inspector.classList.remove("hidden");
+          inspector.innerHTML = `
+            <span>Form bearbeiten:</span>
+            ${COLORS.slice(0, 6).map((c) => `<button type="button" class="wb-color-dot ${shp.color === c ? "active" : ""}" data-insp-col="${c}" style="background:${c};"></button>`).join("")}
+            <button type="button" class="btn-secondary" style="padding:4px 10px; font-size:12px;" id="wb-del-shape-btn">Entfernen</button>
+          `;
+          inspector.querySelectorAll("[data-insp-col]").forEach((b) => {
+            b.addEventListener("click", () => {
+              shp.color = b.dataset.inspCol;
+              redrawAllWB();
+            });
+          });
+          inspector.querySelector("#wb-del-shape-btn").addEventListener("click", () => {
+            state.wb.shapes = state.wb.shapes.filter((s) => s.id !== shp.id);
+            state.wb.selectedShapeId = null;
+            redrawAllWB();
+          });
+        }
+
+        function redrawAllWB() {
+          dCtx.clearRect(0, 0, drawCanvas.width, drawCanvas.height);
+          for (const st of state.wb.strokes) {
+            if (st.points.length < 1) continue;
+            dCtx.save();
+            dCtx.lineCap = "round";
+            dCtx.lineJoin = "round";
+            if (st.tool === "eraser") {
+              dCtx.globalCompositeOperation = "destination-out";
+              dCtx.lineWidth = st.size * 4;
+            } else {
+              dCtx.globalCompositeOperation = "source-over";
+              dCtx.strokeStyle = st.color;
+              dCtx.lineWidth = st.size;
+            }
+            dCtx.beginPath();
+            dCtx.moveTo(st.points[0].x, st.points[0].y);
+            for (let i = 1; i < st.points.length; i++) {
+              dCtx.lineTo(st.points[i].x, st.points[i].y);
+            }
+            if (st.points.length === 1) {
+              dCtx.lineTo(st.points[0].x + 0.1, st.points[0].y);
+            }
+            dCtx.stroke();
+            dCtx.restore();
+          }
+
+          sCtx.clearRect(0, 0, shapeCanvas.width, shapeCanvas.height);
+          for (const shp of state.wb.shapes) {
+            sCtx.save();
+            sCtx.strokeStyle = shp.color;
+            sCtx.fillStyle = shp.color + "22";
+            sCtx.lineWidth = 3.5;
+
+            const x = Math.min(shp.x, shp.x + shp.w);
+            const y = Math.min(shp.y, shp.y + shp.h);
+            const w = Math.abs(shp.w);
+            const h = Math.abs(shp.h);
+
+            sCtx.beginPath();
+            if (shp.kind === "rect") {
+              sCtx.rect(x, y, w, h);
+            } else if (shp.kind === "circle") {
+              sCtx.ellipse(x + w / 2, y + h / 2, w / 2, h / 2, 0, 0, Math.PI * 2);
+            } else if (shp.kind === "triangle") {
+              sCtx.moveTo(x + w / 2, y);
+              sCtx.lineTo(x + w, y + h);
+              sCtx.lineTo(x, y + h);
+              sCtx.closePath();
+            }
+            sCtx.fill();
+            sCtx.stroke();
+
+            if (shp.id === state.wb.selectedShapeId) {
+              sCtx.setLineDash([5, 4]);
+              sCtx.strokeStyle = "#eab308";
+              sCtx.lineWidth = 2;
+              sCtx.strokeRect(x - 5, y - 5, w + 10, h + 10);
+              sCtx.setLineDash([]);
+              /* Bottom-right scale handle */
+              sCtx.fillStyle = "#facc15";
+              sCtx.strokeStyle = "#0f172a";
+              sCtx.fillRect(x + w - 2, y + h - 2, 12, 12);
+              sCtx.strokeRect(x + w - 2, y + h - 2, 12, 12);
+            }
+            sCtx.restore();
+          }
+          updateShapeInspector();
+        }
+
+        /* Pointer interactions for drawing, shape creation, moving & scaling */
+        let activeStroke = null;
+        let creatingShape = null;
+        let dragMode = null; // "move" | "resize"
+        let dragOffset = { x: 0, y: 0 };
+
+        function hitTestShape(px, py) {
+          for (let i = state.wb.shapes.length - 1; i >= 0; i--) {
+            const shp = state.wb.shapes[i];
+            const x = Math.min(shp.x, shp.x + shp.w);
+            const y = Math.min(shp.y, shp.y + shp.h);
+            const w = Math.abs(shp.w);
+            const h = Math.abs(shp.h);
+            if (shp.id === state.wb.selectedShapeId) {
+              if (px >= x + w - 8 && px <= x + w + 16 && py >= y + h - 8 && py <= y + h + 16) {
+                return { shp, mode: "resize" };
+              }
+            }
+            if (px >= x - 6 && px <= x + w + 6 && py >= y - 6 && py <= y + h + 6) {
+              return { shp, mode: "move" };
+            }
+          }
+          return null;
+        }
+
+        drawCanvas.addEventListener("pointerdown", (e) => {
+          const rect = drawCanvas.getBoundingClientRect();
+          const px = e.clientX - rect.left;
+          const py = e.clientY - rect.top;
+          drawCanvas.setPointerCapture(e.pointerId);
+
+          const tool = state.wb.tool;
+          if (tool === "pen" || tool === "eraser") {
+            activeStroke = { tool, color: state.wb.color, size: state.wb.size, points: [{ x: px, y: py }] };
+            state.wb.strokes.push(activeStroke);
+            redrawAllWB();
+          } else if (tool === "rect" || tool === "triangle" || tool === "circle") {
+            creatingShape = {
+              id: "shp_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+              kind: tool,
+              x: px,
+              y: py,
+              w: 10,
+              h: 10,
+              color: state.wb.color
+            };
+            state.wb.shapes.push(creatingShape);
+            state.wb.selectedShapeId = creatingShape.id;
+            redrawAllWB();
+          } else if (tool === "select") {
+            const hit = hitTestShape(px, py);
+            if (hit) {
+              state.wb.selectedShapeId = hit.shp.id;
+              dragMode = hit.mode;
+              dragOffset = { x: px - hit.shp.x, y: py - hit.shp.y };
+            } else {
+              state.wb.selectedShapeId = null;
+              dragMode = null;
+            }
+            redrawAllWB();
+          }
+        });
+
+        drawCanvas.addEventListener("pointermove", (e) => {
+          const rect = drawCanvas.getBoundingClientRect();
+          const px = e.clientX - rect.left;
+          const py = e.clientY - rect.top;
+
+          if (activeStroke) {
+            activeStroke.points.push({ x: px, y: py });
+            redrawAllWB();
+          } else if (creatingShape) {
+            creatingShape.w = px - creatingShape.x;
+            creatingShape.h = py - creatingShape.y;
+            redrawAllWB();
+          } else if (dragMode && state.wb.selectedShapeId) {
+            const shp = state.wb.shapes.find((s) => s.id === state.wb.selectedShapeId);
+            if (!shp) return;
+            if (dragMode === "move") {
+              shp.x = px - dragOffset.x;
+              shp.y = py - dragOffset.y;
+            } else if (dragMode === "resize") {
+              shp.w = Math.max(20, px - shp.x);
+              shp.h = Math.max(20, py - shp.y);
+            }
+            redrawAllWB();
+          }
+        });
+
+        drawCanvas.addEventListener("pointerup", (e) => {
+          activeStroke = null;
+          if (creatingShape) {
+            if (Math.abs(creatingShape.w) < 12 && Math.abs(creatingShape.h) < 12) {
+              creatingShape.w = 90;
+              creatingShape.h = 90;
+            }
+            creatingShape = null;
+            state.wb.tool = "select";
+            renderToolbar();
+            redrawAllWB();
+          }
+          dragMode = null;
+          try { drawCanvas.releasePointerCapture(e.pointerId); } catch (_) {}
+        });
+
+        renderToolbar();
+        setTimeout(resizeCanvases, 0);
+        window.addEventListener("resize", resizeCanvases, { once: false });
+      }
+
+      function openWhiteBoardOptionsModal(wbWrap) {
+        const backdrop = document.createElement("div");
+        backdrop.className = "modal-backdrop";
+        const options = [
+          { id: "white", label: "Weiß" },
+          { id: "lined", label: "Liniert" },
+          { id: "grid", label: "Kariert" },
+          { id: "music", label: "Musiknoten" }
+        ];
+
+        backdrop.innerHTML = `
+          <div class="modal-box">
+            <div class="modal-header">
+              <div class="modal-title">WhiteBoard Hintergrund</div>
+              <button type="button" class="tt-input-icon-btn" id="wb-opt-close">${ICONS.close}</button>
+            </div>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+              ${options.map((o) => `
+                <button type="button" class="${state.wb.bg === o.id ? "btn-primary" : "btn-secondary"}" data-wb-bg-opt="${o.id}">
+                  ${o.label}
+                </button>
+              `).join("")}
+            </div>
+          </div>
+        `;
+
+        backdrop.querySelector("#wb-opt-close").addEventListener("click", () => backdrop.remove());
+        backdrop.querySelectorAll("[data-wb-bg-opt]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            state.wb.bg = btn.dataset.wbBgOpt;
+            localStorage.setItem(STORAGE_KEYS.WB_BG, state.wb.bg);
+            wbWrap.className = `wb-container bg-${state.wb.bg}`;
+            backdrop.remove();
+          });
+        });
+
+        backdrop.addEventListener("click", (e) => {
+          if (e.target === backdrop) backdrop.remove();
+        });
+        document.body.appendChild(backdrop);
+      }
+
+      /* --- TASCHENRECHNER (/calc) --- */
+      function renderCalcView(container) {
+        const nav = document.createElement("div");
+        nav.className = "top-nav-bar";
+        nav.innerHTML = `<button type="button" class="glass-pill-btn" id="calc-home-btn">${ICONS.home}<span>zur Startseite</span></button>`;
+        container.appendChild(nav);
+        nav.querySelector("#calc-home-btn").addEventListener("click", () => navigateTo("/"));
+
+        const center = document.createElement("div");
+        center.className = "subpage-center";
+        center.innerHTML = `
+          <div class="subpage-card" style="text-align:center;">
+            <div class="tool-card-icon" style="width:60px; height:60px;">${ICONS.calc}</div>
+            <h2 class="subpage-heading">Taschenrechner</h2>
+            <p style="color:var(--text-muted); font-size:16px; line-height:1.5;">
+              Diese Funktion befindet sich aktuell noch in Arbeit und wird demnächst freigeschaltet.
+            </p>
+            <button type="button" class="btn-primary" id="calc-back-home">Zurück zur Startseite</button>
+          </div>
+        `;
+        center.querySelector("#calc-back-home").addEventListener("click", () => navigateTo("/"));
+        container.appendChild(center);
+      }
+
+      /* --- ADMIN PANEL (/admin) --- */
+      function renderAdminView(container) {
+        const nav = document.createElement("div");
+        nav.className = "top-nav-bar";
+        nav.innerHTML = `<button type="button" class="glass-pill-btn" id="admin-home-btn">${ICONS.home}<span>zur Startseite</span></button>`;
+        container.appendChild(nav);
+        nav.querySelector("#admin-home-btn").addEventListener("click", () => navigateTo("/"));
+
+        const wrap = document.createElement("div");
+        wrap.className = "admin-container";
+
+        const renderAdminBody = () => {
+          const ts = state.lastGistFetch ? formatClockHMS(state.lastGistFetch) : "--:--:--";
+          wrap.innerHTML = `
+            <div class="admin-card">
+              <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px;">
+                <div>
+                  <h2 style="font-size:24px; font-weight:800;">Admin Steuerung</h2>
+                  <div style="font-size:13px; color:var(--text-muted);">
+                    Status: <strong>${state.siteStatus}</strong> | Letzter Live-Abruf: <strong>${ts}</strong> | Geladene Benutzer: <strong>${state.users.length}</strong>
+                  </div>
+                </div>
+                <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                  <button type="button" class="btn-primary" id="admin-refresh-btn">Manueller Gist-Refresh</button>
+                  <button type="button" class="btn-secondary" id="admin-bell-btn">Test-Klingeln auslösen (10s)</button>
+                </div>
+              </div>
+            </div>
+            <div class="admin-card">
+              <div style="font-weight:800; font-size:16px;">Gist Datenbank im Klartext (database.txt)</div>
+              <pre class="admin-pre">${escapeHtml(state.rawGistText || "(Noch keine Daten geladen)")}</pre>
+            </div>
+          `;
+
+          wrap.querySelector("#admin-refresh-btn").addEventListener("click", async () => {
+            await fetchDatabaseLive();
+            renderAdminBody();
+          });
+
+          wrap.querySelector("#admin-bell-btn").addEventListener("click", () => {
+            triggerBell(10000);
+          });
+        };
+
+        renderAdminBody();
+        container.appendChild(wrap);
+      }
+
+      function escapeHtml(str) {
+        return str
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;");
+      }
+
+      /* =========================================================================
+         12. TIMER & STOPPUHR MANAGEMENT (MUTUALLY EXCLUSIVE)
+         ========================================================================= */
+      function startDurationTimer(minutes, seconds = 0) {
+        const totalMs = Math.max(1000, (minutes * 60 + seconds) * 1000);
+        const now = Date.now();
+        state.chrono = {
+          type: "timer",
+          running: true,
+          finished: false,
+          timerDurationMs: totalMs,
+          timerRemainingMs: totalMs,
+          timerEndTs: now + totalMs,
+          swElapsedMs: 0,
+          swStartTs: 0
+        };
+        updateDockLiveDOM();
+        updateDashScreenLiveDOM();
+      }
+
+      function startTargetClockTimer(hhmmStr) {
+        const m = /^(\d{1,2}):(\d{2})$/.exec(hhmmStr.trim());
+        if (!m) return false;
+        const hh = parseInt(m[1], 10);
+        const mm = parseInt(m[2], 10);
+        if (hh > 23 || mm > 59) return false;
+
+        const now = new Date();
+        const target = new Date(now.getFullYear(), now.getMonth(), now.getDate(), hh, mm, 0, 0);
+        if (target.getTime() <= now.getTime()) {
+          target.setDate(target.getDate() + 1);
+        }
+        const totalMs = target.getTime() - now.getTime();
+        state.chrono = {
+          type: "timer",
+          running: true,
+          finished: false,
+          timerDurationMs: totalMs,
+          timerRemainingMs: totalMs,
+          timerEndTs: target.getTime(),
+          swElapsedMs: 0,
+          swStartTs: 0
+        };
+        updateDockLiveDOM();
+        updateDashScreenLiveDOM();
+        return true;
+      }
+
+      function startStopwatch() {
+        const now = Date.now();
+        state.chrono = {
+          type: "stopwatch",
+          running: true,
+          finished: false,
+          timerDurationMs: 0,
+          timerRemainingMs: 0,
+          timerEndTs: 0,
+          swElapsedMs: 0,
+          swStartTs: now
+        };
+        updateDockLiveDOM();
+        updateDashScreenLiveDOM();
+      }
+
+      function toggleChronoPauseResume() {
+        const c = state.chrono;
+        const now = Date.now();
+        if (c.finished) {
+          stopAndResetChrono();
+          return;
+        }
+        if (c.type === "timer") {
+          if (c.running) {
+            c.timerRemainingMs = Math.max(0, c.timerEndTs - now);
+            c.running = false;
+          } else if (c.timerRemainingMs > 0) {
+            c.timerEndTs = now + c.timerRemainingMs;
+            c.running = true;
+          }
+        } else if (c.type === "stopwatch") {
+          if (c.running) {
+            c.swElapsedMs = now - c.swStartTs;
+            c.running = false;
+          } else {
+            c.swStartTs = now - c.swElapsedMs;
+            c.running = true;
+          }
+        }
+        updateDockLiveDOM();
+        updateDashScreenLiveDOM();
+      }
+
+      function stopAndResetChrono() {
+        state.chrono = {
+          type: "none",
+          running: false,
+          finished: false,
+          timerDurationMs: 0,
+          timerRemainingMs: 0,
+          timerEndTs: 0,
+          swElapsedMs: 0,
+          swStartTs: 0
+        };
+        setFaviconMode(false);
+        updateDockLiveDOM();
+        updateDashScreenLiveDOM();
+      }
+
+      function openChronoModal() {
+        const backdrop = document.createElement("div");
+        backdrop.className = "modal-backdrop";
+
+        let tab = state.chrono.type === "stopwatch" ? "stopwatch" : "timer";
+        let timerSubMode = "duration"; // "duration" | "target"
+
+        const renderModal = () => {
+          const c = state.chrono;
+          backdrop.innerHTML = `
+            <div class="modal-box">
+              <div class="modal-header">
+                <div class="modal-title">Timer &amp; Stoppuhr</div>
+                <button type="button" class="tt-input-icon-btn" id="chrono-close">${ICONS.close}</button>
+              </div>
+              <div class="segmented-group" style="width:100%;">
+                <button type="button" class="seg-btn ${tab === "timer" ? "active" : ""}" style="flex:1;" id="tab-timer">Timer</button>
+                <button type="button" class="seg-btn ${tab === "stopwatch" ? "active" : ""}" style="flex:1;" id="tab-sw">Stoppuhr</button>
+              </div>
+              <div id="chrono-modal-body" style="display:flex; flex-direction:column; gap:14px;"></div>
+            </div>
+          `;
+
+          backdrop.querySelector("#chrono-close").addEventListener("click", () => {
+            closeOSK(false);
+            backdrop.remove();
+          });
+          backdrop.querySelector("#tab-timer").addEventListener("click", () => { tab = "timer"; renderModal(); });
+          backdrop.querySelector("#tab-sw").addEventListener("click", () => { tab = "stopwatch"; renderModal(); });
+
+          const body = backdrop.querySelector("#chrono-modal-body");
+
+          if (tab === "timer") {
+            const subToggle = document.createElement("div");
+            subToggle.className = "segmented-group";
+            subToggle.innerHTML = `
+              <button type="button" class="seg-btn ${timerSubMode === "duration" ? "active" : ""}" style="flex:1;" id="sub-dur">Zeitdauer (Minuten)</button>
+              <button type="button" class="seg-btn ${timerSubMode === "target" ? "active" : ""}" style="flex:1;" id="sub-tgt">Bis Uhrzeit (HH:MM)</button>
+            `;
+            body.appendChild(subToggle);
+            subToggle.querySelector("#sub-dur").addEventListener("click", () => { timerSubMode = "duration"; renderModal(); });
+            subToggle.querySelector("#sub-tgt").addEventListener("click", () => { timerSubMode = "target"; renderModal(); });
+
+            if (timerSubMode === "duration") {
+              const inpObj = createCustomInput({
+                id: "timer-min-input",
+                type: "text",
+                placeholder: "Minuten (z.B. 5)",
+                value: "5",
+                withOkButton: true,
+                okLabel: "Start",
+                onOk: (val) => {
+                  const mins = parseFloat(val.replace(",", "."));
+                  if (!isNaN(mins) && mins > 0) {
+                    startDurationTimer(mins, 0);
+                    closeOSK(false);
+                    backdrop.remove();
+                  } else {
+                    inpObj.wrapper.classList.add("input-error", "shake-anim");
+                  }
+                }
+              });
+              body.appendChild(inpObj.group);
+            } else {
+              const inpObj = createCustomInput({
+                id: "timer-clock-input",
+                type: "text",
+                placeholder: "Ziel-Uhrzeit (z.B. 09:10)",
+                withOkButton: true,
+                okLabel: "Start",
+                onOk: (val) => {
+                  if (startTargetClockTimer(val)) {
+                    closeOSK(false);
+                    backdrop.remove();
+                  } else {
+                    inpObj.wrapper.classList.add("input-error", "shake-anim");
+                  }
+                }
+              });
+              body.appendChild(inpObj.group);
+            }
+
+            if (c.type === "timer") {
+              const ctrlRow = document.createElement("div");
+              ctrlRow.style.cssText = "display:flex; gap:10px; justify-content:space-between; align-items:center; padding-top:6px; border-top:1px solid var(--border-glass);";
+              ctrlRow.innerHTML = `
+                <strong style="font-variant-numeric:tabular-nums; font-size:18px;">${formatHMS(c.timerRemainingMs)}</strong>
+                <div style="display:flex; gap:8px;">
+                  <button type="button" class="btn-secondary" id="m-tmr-pause">${c.finished ? "OK" : (c.running ? "Pause" : "Weiter")}</button>
+                  <button type="button" class="btn-secondary" id="m-tmr-stop">Stopp</button>
+                </div>
+              `;
+              ctrlRow.querySelector("#m-tmr-pause").addEventListener("click", () => {
+                toggleChronoPauseResume();
+                renderModal();
+              });
+              ctrlRow.querySelector("#m-tmr-stop").addEventListener("click", () => {
+                stopAndResetChrono();
+                renderModal();
+              });
+              body.appendChild(ctrlRow);
+            }
+          } else {
+            /* Stopwatch tab */
+            const isSwActive = c.type === "stopwatch";
+            const swBox = document.createElement("div");
+            swBox.style.cssText = "display:flex; flex-direction:column; align-items:center; gap:14px; padding:10px 0;";
+            swBox.innerHTML = `
+              <div style="font-size:36px; font-weight:900; font-variant-numeric:tabular-nums;">
+                ${isSwActive ? formatHMS(c.swElapsedMs) : "00:00:00"}
+              </div>
+              <div style="display:flex; gap:10px;">
+                ${!isSwActive
+                  ? `<button type="button" class="btn-primary" id="m-sw-start">Stoppuhr starten</button>`
+                  : `<button type="button" class="btn-primary" id="m-sw-pause">${c.running ? "Pausieren" : "Fortsetzen"}</button>
+                     <button type="button" class="btn-secondary" id="m-sw-stop">Zurücksetzen</button>`
+                }
+              </div>
+            `;
+            body.appendChild(swBox);
+            swBox.querySelector("#m-sw-start")?.addEventListener("click", () => {
+              startStopwatch();
+              renderModal();
+            });
+            swBox.querySelector("#m-sw-pause")?.addEventListener("click", () => {
+              toggleChronoPauseResume();
+              renderModal();
+            });
+            swBox.querySelector("#m-sw-stop")?.addEventListener("click", () => {
+              stopAndResetChrono();
+              renderModal();
+            });
+          }
+        };
+
+        backdrop.addEventListener("click", (e) => {
+          if (e.target === backdrop) {
+            closeOSK(false);
+            backdrop.remove();
+          }
+        });
+
+        renderModal();
+        document.body.appendChild(backdrop);
+      }
+
+      /* =========================================================================
+         13. PERSISTENT BOTTOM DOCK (WINDOWS 11 TASKBAR STYLE)
+         ========================================================================= */
+      function renderBottomDock(root, activeRoute) {
+        const dock = document.createElement("footer");
+        dock.className = "bottom-dock";
+        dock.id = "bottom-dock";
+
+        const perms = state.currentUser.perms;
+        const appItems = [
+          { perm: "YT", route: "/yt", label: "YouTube", icon: ICONS.yt },
+          { perm: "QR", route: "/qr", label: "QR-Code", icon: ICONS.qr },
+          { perm: "DC", route: "/dc", label: "DashScreen", icon: ICONS.dc },
+          { perm: "WB", route: "/wb", label: "WhiteBoard", icon: ICONS.wb },
+          { perm: "CALC", route: "/calc", label: "Rechner", icon: ICONS.calc },
+          { perm: "ADMIN", route: "/admin", label: "Admin", icon: ICONS.admin }
+        ].filter((item) => perms.has(item.perm) || perms.has("ADMIN"));
+
+        const hideRightSchedule = activeRoute === "/dc";
+
+        dock.innerHTML = `
+          <div class="dock-left">
+            <div class="dock-user-box">
+              <span class="dock-user-caption">Angemeldet als:</span>
+              <span class="dock-user-name">${escapeHtml(state.currentUser.username)}</span>
+            </div>
+            <div class="dock-timer-pill" id="dock-timer-pill" role="button" tabindex="0">
+              ${ICONS.timer}
+              <span id="dock-timer-label">Timer &amp; Stoppuhr</span>
+              <button type="button" class="dock-timer-ok-btn hidden" id="dock-timer-ok-btn">OK</button>
+            </div>
+          </div>
+
+          <div class="dock-center">
+            <button type="button" class="dock-app-btn ${activeRoute === "/" ? "active" : ""}" id="dock-home-btn">
+              ${ICONS.home}
+              <span class="dock-app-label">Startseite</span>
+            </button>
+            <button type="button" class="dock-app-btn" id="dock-logout-btn">
+              ${ICONS.logout}
+              <span class="dock-app-label">Abmelden</span>
+            </button>
+            ${appItems.map((it) => `
+              <button type="button" class="dock-app-btn ${activeRoute === it.route ? "active" : ""}" data-dock-route="${it.route}">
+                ${it.icon}
+                <span class="dock-app-label">${it.label}</span>
+              </button>
+            `).join("")}
+            <button type="button" class="dock-app-btn" id="dock-settings-btn">
+              ${ICONS.gear}
+              <span class="dock-app-label">Einstellungen</span>
+            </button>
+          </div>
+
+          <div class="dock-right ${hideRightSchedule ? "hidden" : ""}" id="dock-right-panel">
+            <div class="dock-period-card">
+              <div class="dock-period-title" id="dock-period-title">---</div>
+              <div class="dock-period-bar"><div class="dock-period-fill" id="dock-period-fill"></div></div>
+            </div>
+            <div class="dock-datetime">
+              <div class="dock-time" id="dock-time-str">--:--:--</div>
+              <div class="dock-date" id="dock-date-str">--</div>
+            </div>
+          </div>
+        `;
+
+        root.appendChild(dock);
+
+        dock.querySelector("#dock-home-btn").addEventListener("click", () => navigateTo("/"));
+        dock.querySelector("#dock-logout-btn").addEventListener("click", logoutUser);
+        dock.querySelector("#dock-settings-btn").addEventListener("click", openSettingsModal);
+
+        dock.querySelectorAll("[data-dock-route]").forEach((btn) => {
+          btn.addEventListener("click", () => navigateTo(btn.dataset.dockRoute));
+        });
+
+        const timerPill = dock.querySelector("#dock-timer-pill");
+        const timerOkBtn = dock.querySelector("#dock-timer-ok-btn");
+
+        timerPill.addEventListener("click", (e) => {
+          if (e.target === timerOkBtn) return;
+          openChronoModal();
+        });
+
+        timerOkBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          stopAndResetChrono();
+        });
+
+        updateDockLiveDOM();
+      }
+
+      function updateDockLiveDOM() {
+        const dock = document.getElementById("bottom-dock");
+        if (!dock) return;
+
+        const now = new Date();
+        const sched = getScheduleStatus(now);
+        const c = state.chrono;
+
+        /* Finished timer pulsing orange alert on Dock */
+        const pill = document.getElementById("dock-timer-pill");
+        const lbl = document.getElementById("dock-timer-label");
+        const okBtn = document.getElementById("dock-timer-ok-btn");
+
+        if (c.type === "timer" && c.finished) {
+          dock.classList.add("timer-finished-pulse");
+          pill.classList.add("alert-mode");
+          lbl.textContent = "TIMER ENDE!";
+          okBtn.classList.remove("hidden");
+        } else {
+          dock.classList.remove("timer-finished-pulse");
+          pill.classList.remove("alert-mode");
+          okBtn.classList.add("hidden");
+          if (c.type === "timer") {
+            lbl.textContent = `Timer ${formatHMS(c.timerRemainingMs)}`;
+          } else if (c.type === "stopwatch") {
+            lbl.textContent = `Stoppuhr ${formatHMS(c.swElapsedMs)}`;
+          } else {
+            lbl.textContent = "Timer & Stoppuhr";
+          }
+        }
+
+        const timeEl = document.getElementById("dock-time-str");
+        const dateEl = document.getElementById("dock-date-str");
+        const perTitle = document.getElementById("dock-period-title");
+        const perFill = document.getElementById("dock-period-fill");
+
+        if (timeEl) timeEl.textContent = formatClockHMS(now);
+        if (dateEl) dateEl.textContent = formatDateDEDock(now);
+        if (perTitle) perTitle.textContent = sched.label;
+        if (perFill) perFill.style.width = `${sched.progress}%`;
+      }
+
+      function openSettingsModal() {
+        const backdrop = document.createElement("div");
+        backdrop.className = "modal-backdrop";
+
+        const renderModal = () => {
+          backdrop.innerHTML = `
+            <div class="modal-box">
+              <div class="modal-header">
+                <div class="modal-title">Einstellungen</div>
+                <button type="button" class="tt-input-icon-btn" id="set-close">${ICONS.close}</button>
+              </div>
+              <div class="setting-row">
+                <strong>Dunkelmodus</strong>
+                <div class="segmented-group">
+                  <button type="button" class="seg-btn ${!state.darkMode ? "active" : ""}" id="set-light">Hell</button>
+                  <button type="button" class="seg-btn ${state.darkMode ? "active" : ""}" id="set-dark">Dunkel</button>
+                </div>
+              </div>
+              <div class="setting-row">
+                <div>
+                  <strong>Zurücksetzen</strong>
+                  <div style="font-size:12px; color:var(--text-muted);">Leert alle Cookies &amp; meldet ab</div>
+                </div>
+                <button type="button" class="btn-primary" style="background:var(--danger); color:#ffffff;" id="set-reset-all">Zurücksetzen</button>
+              </div>
+            </div>
+          `;
+
+          backdrop.querySelector("#set-close").addEventListener("click", () => backdrop.remove());
+          backdrop.querySelector("#set-light").addEventListener("click", () => {
+            state.darkMode = false;
+            document.body.classList.remove("dark-mode");
+            localStorage.setItem(STORAGE_KEYS.DARK_MODE, "0");
+            renderModal();
+          });
+          backdrop.querySelector("#set-dark").addEventListener("click", () => {
+            state.darkMode = true;
+            document.body.classList.add("dark-mode");
+            localStorage.setItem(STORAGE_KEYS.DARK_MODE, "1");
+            renderModal();
+          });
+          backdrop.querySelector("#set-reset-all").addEventListener("click", () => {
+            clearAllCookiesAndStorage();
+            state.currentUser = null;
+            state.locked = false;
+            state.lockPin = null;
+            state.darkMode = false;
+            document.body.classList.remove("dark-mode");
+            backdrop.remove();
+            history.replaceState({}, "", `${BASE_PATH}/`);
+            state.currentRoute = "/";
+            renderApp();
+          });
+        };
+
+        backdrop.addEventListener("click", (e) => {
+          if (e.target === backdrop) backdrop.remove();
+        });
+
+        renderModal();
+        document.body.appendChild(backdrop);
+      }
+
+      /* =========================================================================
+         14. HIGH-PRECISION BACKGROUND TICKER (WEB WORKER + MAIN THREAD)
+         ========================================================================= */
+      function startRealtimeTicker() {
+        const tick = () => {
+          const now = new Date();
+          updateChronoEngine(now.getTime());
+          const sched = getScheduleStatus(now);
+          updateTabTitleAndFavicon(now, sched);
+          if (state.currentUser) {
+            updateDockLiveDOM();
+            if (state.currentRoute === "/dc") {
+              updateDashScreenLiveDOM();
+            }
+          }
+        };
+
+        tick();
+        setInterval(tick, 250);
+
+        /* Inline Blob Web Worker keeps 1-second updates reliable even when tab is unfocused */
+        try {
+          const workerCode = `setInterval(() => postMessage(1), 500);`;
+          const blob = new Blob([workerCode], { type: "application/javascript" });
+          const worker = new Worker(URL.createObjectURL(blob));
+          worker.onmessage = tick;
+        } catch (_) {}
+
+        /* Live Gist polling every 5 seconds to catch ENABLE / DISABLE changes immediately */
+        setInterval(() => {
+          fetchDatabaseLive().catch(() => {});
+        }, 5000);
+      }
+
+      /* =========================================================================
+         15. BOOTSTRAP SEQUENCE
+         ========================================================================= */
+      async function bootstrap() {
+        /* 1. Restore redirected GitHub Pages subpath from 404.html if present */
+        const redirected = sessionStorage.getItem("tt_redirect_path");
+        if (redirected) {
+          sessionStorage.removeItem("tt_redirect_path");
+          history.replaceState({}, "", redirected);
+        }
+
+        /* 2. Extract URL parameters (?user=...&pass=...) & IMMEDIATELY wipe them from the URL bar */
+        const urlObj = new URL(window.location.href);
+        const urlUser = urlObj.searchParams.get("user");
+        const urlPass = urlObj.searchParams.get("pass");
+
+        state.currentRoute = normalizeRoute(urlObj.pathname);
+        const cleanUrl = `${BASE_PATH}${state.currentRoute === "/" ? "/" : state.currentRoute}`;
+        if (urlUser !== null || urlPass !== null || urlObj.search) {
+          history.replaceState({}, "", cleanUrl);
+        }
+
+        /* 3. Check persistent 3-strike lockout state */
+        if (getFailCount() >= 3) {
+          state.locked = true;
+          state.lockPin = getOrCreateLockPin();
+        }
+
+        /* 4. Start live clocks & tab title immediately */
+        startRealtimeTicker();
+
+        /* 5. Fetch live database Gist */
+        try {
+          await fetchDatabaseLive();
+        } catch (_) {}
+
+        if (state.siteStatus === "DISABLE") {
+          renderApp();
+          return;
+        }
+
+        if (state.locked) {
+          renderApp();
+          startAuthPinWatcher();
+          return;
+        }
+
+        /* 6. Handle URL auto-login if credentials were provided */
+        if (urlUser !== null && urlPass !== null) {
+          await attemptLogin(urlUser.trim(), urlPass, true);
+          return;
+        }
+
+        /* 7. Restore active session if valid */
+        try {
+          const savedSession = JSON.parse(sessionStorage.getItem(STORAGE_KEYS.SESSION) || "null");
+          if (savedSession && savedSession.username && Array.isArray(savedSession.perms)) {
+            if (savedSession.username === "LOCAL") {
+              state.currentUser = {
+                username: "LOCAL",
+                perms: new Set(["ADMIN", "YT", "QR", "DC", "WB", "CALC"])
+              };
+            } else {
+              const dbUser = state.users.find((u) => u.username === savedSession.username);
+              if (dbUser) {
+                state.currentUser = {
+                  username: dbUser.username,
+                  perms: new Set(dbUser.perms)
+                };
+              }
+            }
+          }
+        } catch (_) {}
+
+        renderApp();
+      }
+
+      bootstrap();
+    })();
+  </script>
+</body>
+</html>
